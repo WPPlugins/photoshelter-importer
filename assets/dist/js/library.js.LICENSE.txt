@@ -94,7 +94,7 @@
 
 /*! ModuleConcatenation bailout: Cannot concat with ./assets/src/js/components/Breadcrumbs.js */
 
-/*! ModuleConcatenation bailout: Cannot concat with ./assets/src/js/components/Icons.js because of ./assets/src/js/library.js */
+/*! ModuleConcatenation bailout: Cannot concat with ./assets/src/js/components/Icons.js because of ./assets/src/js/blocks/ps-media/index.js */
 
 /*! ModuleConcatenation bailout: Cannot concat with ./assets/src/js/components/LibraryRouter.js */
 
@@ -187,7 +187,7 @@
 
 /*! exports provided: parseJsonOrThrowCleanError, default */
 
-/*! exports provided: refreshToken, getOrgName, getLibrary, getCollections, getCollection, getCollectionChildren, getCollectionChild, getCollectionChildCount, getCollectionKeyImage, getCollectionLink, getCollectionParent, getGalleries, getGallery, getGalleryChildCount, getGalleryChildren, getGalleryChild, getGalleryCover, getMediaSearch, getSingleMedia, getSingleMediaGalleries, getImageCustomMetadata, getImageExif */
+/*! exports provided: refreshToken, getOrgName, getLibrary, getCollections, getCollection, getCollectionChildren, getCollectionChild, getCollectionChildCount, getCollectionKeyImage, getCollectionLink, getCollectionParent, getGalleries, getGallery, getGalleryChildCount, getGalleryChildren, getGalleryChild, getGalleryCover, getMediaSearch, getSingleMedia, getSingleMediaGalleries, getImageCustomMetadata, getImageExif, getUserInvites, getUserSession */
 
 /*! exports provided: supportedFileTypes, EntityTypeMatch */
 
@@ -1006,7 +1006,7 @@
   \***************************************************************/
 
 /*!****************************************************************!*\
-  !*** ./assets/src/js/components/LibraryRouter.js + 17 modules ***!
+  !*** ./assets/src/js/components/LibraryRouter.js + 18 modules ***!
   \****************************************************************/
 
 /*!****************************************************************!*\

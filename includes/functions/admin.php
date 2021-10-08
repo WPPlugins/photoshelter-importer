@@ -25,6 +25,7 @@ use function PhotoShelter\Importer\REST_API\get_oauth_register_endpoint_url;
 use function PhotoShelter\Importer\Core\get_plugin_data;
 use function PhotoShelter\Importer\REST_API\get_org_id;
 use function PhotoShelter\Importer\REST_API\get_org_name;
+use function PhotoShelter\Importer\REST_API\get_user_id;
 
 // Relevant constants.
 define( 'PHOTOSHELTER_IMPORTER_SLUG_SETTINGS', 'photoshelter-importer-settings' );
@@ -73,11 +74,13 @@ function init() {
 		'photoshelter-importer',
 		'photoshelter-importer_section_account',
 		array(
-			'name'      => 'api_key',
-			'label_for' => 'photoshelter-importer_account_api',
-			'class'     => 'photoshelter-importer-settings__row',
-			'help_text' => __( 'Where can I find my API Key?', 'photoshelter-importer' ),
-			'help_url'  => 'https://getlibris.zendesk.com/hc/en-us/articles/360051200374-WordPress-Plugin',
+			'name'        => 'api_key',
+			'label_for'   => 'photoshelter-importer_account_api',
+			'class'       => 'photoshelter-importer-settings__row',
+			'help_text'   => __( 'Where can I find my API Key?', 'photoshelter-importer' ),
+			'help_url'    => 'https://getlibris.zendesk.com/hc/en-us/articles/360051200374-WordPress-Plugin',
+			'logout_text' => __( 'Log out', 'photoshelter-importer' ),
+			'logout_url'  => get_plugin_settings_link( 'logout' ),
 		)
 	);
 
@@ -156,12 +159,42 @@ function init() {
  * @since 1.0.0
  */
 function admin_menu() {
-	add_options_page(
+	$page_id = add_options_page(
 		esc_html__( 'PhotoShelter Importer Settings', 'photoshelter-importer' ),
 		esc_html__( 'PS Importer', 'photoshelter-importer' ),
 		'manage_options',
 		PHOTOSHELTER_IMPORTER_SLUG_SETTINGS,
 		__NAMESPACE__ . '\\importer_settings_screen'
+	);
+
+	add_action(
+		sprintf( 'load-%s', $page_id ),
+		function () {
+			$action = filter_input( INPUT_GET, 'action', FILTER_SANITIZE_STRING );
+
+			switch ( $action ) {
+				case 'logout':
+					$options = get_option( 'photoshelter_importer_options', array() );
+
+					$options['api_key'] = '';
+					$options['org_id']  = '';
+
+					update_option( 'photoshelter_importer_options', $options );
+					update_option( 'photoshelter_importer_oauth_client_id', '' );
+					update_option( 'photoshelter_importer_oauth_client_secret', '' );
+					update_option( 'photoshelter_importer_oauth_access_token', '' );
+					update_option( 'photoshelter_importer_oauth_access_token_expires', '' );
+					update_option( 'photoshelter_importer_oauth_refresh_token', '' );
+					update_option( 'photoshelter_importer_org_logged_in', false );
+					update_option( 'photoshelter_importer_org_name', false );
+					update_option( 'photoshelter_importer_user_id', '' );
+					update_option( 'photoshelter_importer_user_logged_in', false );
+
+					wp_safe_redirect( get_plugin_settings_link() );
+
+					die;
+			}
+		}
 	);
 
 	if ( get_api_key() && get_oauth_access_token() ) {
@@ -267,6 +300,7 @@ function get_localized_objects_array() {
 		'orgName'      => get_org_name(),
 		'refreshToken' => get_oauth_refresh_token(),
 		'restUri'      => get_importer_auth_rest_url(),
+		'userId'       => get_user_id(),
 		'uploadUri'    => admin_url( 'upload.php' ),
 	);
 }
@@ -400,32 +434,61 @@ function importer_settings_screen_section_account( $args ) {
  */
 function importer_settings_screen_section_account_field_api( $args ) {
 	$options = get_option( 'photoshelter_importer_options' );
-	?>
-	<input
-			id="<?php echo esc_attr( $args['label_for'] ); ?>"
-			name="photoshelter_importer_options[<?php echo esc_attr( $args['name'] ); ?>]"
-			type="text"
-			placeholder="<?php echo esc_attr__( 'Enter API Key here.', 'photoshelter-importer' ); ?>"
-			value="<?php echo esc_attr( $options[ $args['name'] ] ); ?>"
-	/>
-	<p class="description">
+
+	$user_logged_in = (bool) get_option( 'photoshelter_importer_user_logged_in' );
+
+	$value = isset( $args['name'], $options[ $args['name'] ] ) ? $options[ $args['name'] ] : '';
+
+	if ( true === $user_logged_in ) :
+		?>
+		<input
+				id="<?php echo esc_attr( $args['label_for'] ); ?>"
+				name="photoshelter_importer_options[<?php echo esc_attr( $args['name'] ); ?>]"
+				type="hidden"
+				value="<?php echo esc_attr( $value ); ?>"
+		/>
 		<?php
 		echo wp_kses(
 			sprintf(
-				'<a href="%1$s" target="_blank">%2$s</a>',
-				$args['help_url'],
-				$args['help_text']
+				'<a href="%1$s" class="button button-primary">%2$s</a>',
+				$args['logout_url'],
+				$args['logout_text']
 			),
 			array(
 				'a' => array(
-					'href'   => array(),
-					'target' => array(),
+					'href'  => array(),
+					'class' => array(),
 				),
 			)
 		);
+	else :
 		?>
-	</p>
-	<?php
+		<input
+				id="<?php echo esc_attr( $args['label_for'] ); ?>"
+				name="photoshelter_importer_options[<?php echo esc_attr( $args['name'] ); ?>]"
+				type="text"
+				placeholder="<?php echo esc_attr__( 'Enter API Key here.', 'photoshelter-importer' ); ?>"
+				value="<?php echo esc_attr( $options[ $args['name'] ] ); ?>"
+		/>
+		<p class="description">
+			<?php
+			echo wp_kses(
+				sprintf(
+					'<a href="%1$s" target="_blank">%2$s</a>',
+					$args['help_url'],
+					$args['help_text']
+				),
+				array(
+					'a' => array(
+						'href'   => array(),
+						'target' => array(),
+					),
+				)
+			);
+			?>
+		</p>
+		<?php
+	endif;
 }
 
 /**
@@ -559,6 +622,7 @@ function validate_importer_options( $input ) {
 			update_option( 'photoshelter_importer_oauth_access_token_expires', '' );
 			update_option( 'photoshelter_importer_oauth_refresh_token', '' );
 			update_option( 'photoshelter_importer_org_logged_in', false );
+			update_option( 'photoshelter_importer_user_logged_in', false );
 		}
 
 		add_settings_error(
@@ -691,11 +755,9 @@ function process_organization( $org_id = '', $api_key = null ) {
 			);
 
 			$success = false;
-
-			update_option( 'photoshelter_importer_org_name', $org_name );
-		} else {
-			update_option( 'photoshelter_importer_org_name', $org_name );
 		}
+
+		update_option( 'photoshelter_importer_org_name', $org_name );
 
 		$authenticated = true;
 	}
@@ -715,9 +777,9 @@ function process_organization( $org_id = '', $api_key = null ) {
 			'photoshelter_importer_options',
 			'org_id_authenticated',
 			$authenticated ?
-				/* translators: %s is the organition name */
+				/* translators: %s is the organization name */
 				sprintf( __( 'Logged into %s.', 'photoshelter-importer' ), $org_name ) :
-				/* translators: %s is the organition name */
+				/* translators: %s is the organization name */
 				sprintf( __( 'Logged out of %s.', 'photoshelter-importer' ), $org_name ),
 			'success'
 		);
@@ -758,4 +820,24 @@ function plugin_settings_link( $links ) {
 	array_unshift( $links, $settings_link );
 
 	return $links;
+}
+
+/**
+ * Get Plugin settings link string.
+ *
+ * @param string $action Optional action query arg string.
+ *
+ * @return string Settings link string.
+ * @since 1.0.2
+ */
+function get_plugin_settings_link( $action = '' ) {
+	$settings_link = admin_url(
+		sprintf( 'options-general.php?page=%s', PHOTOSHELTER_IMPORTER_SLUG_SETTINGS )
+	);
+
+	if ( false === empty( $action ) ) {
+		$settings_link = add_query_arg( compact( 'action' ), $settings_link );
+	}
+
+	return $settings_link;
 }

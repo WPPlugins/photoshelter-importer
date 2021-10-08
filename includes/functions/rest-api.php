@@ -11,6 +11,8 @@ use PhotoShelter\Importer\API\Media\Client as Media_Client;
 use PhotoShelter\Importer\API\Media\DataSource as Media_DataSource;
 use PhotoShelter\Importer\API\OAuth\Client as OAuth_Client;
 use PhotoShelter\Importer\API\OAuth\DataSource as OAuth_DataSource;
+use PhotoShelter\Importer\API\User\Client as User_Client;
+use PhotoShelter\Importer\API\User\DataSource as User_DataSource;
 
 use function PhotoShelter\Importer\Admin\admin_settings_url;
 use function PhotoShelter\Importer\Helper\API\error_response;
@@ -152,6 +154,16 @@ function get_oauth_refresh_token() {
 }
 
 /**
+ * Get User ID.
+ *
+ * @return string
+ * @since 1.0.2
+ */
+function get_user_id() {
+	return get_option( 'photoshelter_importer_user_id', '' );
+}
+
+/**
  * Register Importer callback routes.
  *
  * @since 1.0.0
@@ -229,10 +241,16 @@ function handle_importer_auth_callback( \WP_REST_Request $request ) {
 			),
 			HOUR_IN_SECONDS
 		);
+
+		update_option( 'photoshelter_importer_user_id', null );
+		update_option( 'photoshelter_importer_user_logged_in', false );
+
+		wp_safe_redirect( admin_settings_url( 'settings&authorized=false' ) );
 	} else {
 		update_option( 'photoshelter_importer_oauth_access_token', $token_response->access_token );
 		update_option( 'photoshelter_importer_oauth_access_token_expires', $token_response->expires_in );
 		update_option( 'photoshelter_importer_oauth_refresh_token', $token_response->refresh_token );
+		update_option( 'photoshelter_importer_user_logged_in', true );
 
 		set_transient(
 			'photoshelter_importer_token_set',
@@ -242,6 +260,13 @@ function handle_importer_auth_callback( \WP_REST_Request $request ) {
 			),
 			HOUR_IN_SECONDS
 		);
+	}
+
+	$user         = new User_Client( new User_DataSource( get_api_key(), get_oauth_access_token() ) );
+	$user_session = $user->get_session();
+
+	if ( isset( $user_session->data->id ) ) {
+		update_option( 'photoshelter_importer_user_id', $user_session->data->id );
 	}
 
 	// Redirect to our Settings page URL.
