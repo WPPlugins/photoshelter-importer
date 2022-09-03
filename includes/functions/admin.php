@@ -250,6 +250,7 @@ function register_block_assets() {
 		'wp-hooks',
 		'wp-plugins',
 		'wp-components',
+		'wp-data-controls',
 		'wp-blocks',
 		'wp-block-editor',
 		'wp-editor',
@@ -325,8 +326,8 @@ function enqueue_assets( $hook ) {
 
 	switch ( $hook ) {
 		case 'toplevel_page_photoshelter-importer-library':
-			$javascript = '/assets/dist/js/library.js';
-			$stylesheet = '/assets/dist/css/admin-library-style.css';
+			$javascript = 'assets/dist/js/library.js';
+			$stylesheet = 'assets/dist/css/admin-library-style.css';
 
 			wp_enqueue_script(
 				'photoshelter-importer-admin-library-js',

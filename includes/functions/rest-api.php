@@ -173,8 +173,9 @@ function register_callback_routes() {
 		PHOTOSHELTER_API_NAMESPACE,
 		'/importer/auth/',
 		array(
-			'methods'  => \WP_REST_Server::READABLE,
-			'callback' => __NAMESPACE__ . '\\handle_importer_auth_callback',
+			'methods'             => \WP_REST_Server::READABLE,
+			'callback'            => __NAMESPACE__ . '\\handle_importer_auth_callback',
+			'permission_callback' => '__return_true',
 		)
 	);
 

@@ -9,7 +9,7 @@
  * Plugin Name: PhotoShelter Importer
  * Plugin URI:  https://www.photoshelter.com
  * Description: PhotoShelter Digital Asset Manager integration with WordPress.
- * Version:     1.0.2
+ * Version:     1.0.3
  * Author:      PhotoShelter
  * Author URI:  https://www.photoshelter.com
  * License:     GPLv2 or later
@@ -24,7 +24,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 // Global constants.
-define( 'PHOTOSHELTER_IMPORTER_VERSION', '1.0.2' );
+define( 'PHOTOSHELTER_IMPORTER_VERSION', '1.0.3' );
 define( 'PHOTOSHELTER_IMPORTER_PLUGIN', __FILE__ );
 define( 'PHOTOSHELTER_IMPORTER_BASE', plugin_basename( PHOTOSHELTER_IMPORTER_PLUGIN ) );
 define( 'PHOTOSHELTER_IMPORTER_URL', plugin_dir_url( PHOTOSHELTER_IMPORTER_PLUGIN ) );
