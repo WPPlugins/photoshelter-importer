@@ -49,7 +49,7 @@ abstract class ClientRemote {
 	 * @since 1.0.0
 	 */
 	protected function handle_response( $response, $decode_json = true ) {
-		if ( is_wp_error( $response ) ) {
+		if ( true === is_wp_error( $response ) ) {
 			return $response;
 		}
 

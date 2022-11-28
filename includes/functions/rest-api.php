@@ -334,7 +334,7 @@ function handle_importer_sideload( \WP_REST_Request $request ) {
 	require_once ABSPATH . '/wp-admin/includes/media.php';
 
 	// Initialize the WP filesystem.
-	if ( empty( $wp_filesystem ) ) {
+	if ( true === empty( $wp_filesystem ) ) {
 		require_once ABSPATH . '/wp-admin/includes/file.php';
 		\WP_Filesystem();
 	}
@@ -390,11 +390,11 @@ function handle_importer_sideload( \WP_REST_Request $request ) {
 		)
 	);
 
-	if ( is_wp_error( $info ) ) {
+	if ( true === is_wp_error( $info ) ) {
 		return error_response( $info, 400 );
 	}
 
-	if ( ! property_exists( $info->data->attributes, 'file_name' ) ) {
+	if ( false === property_exists( $info->data->attributes, 'file_name' ) ) {
 		return new \WP_Error(
 			'api-fetch-error',
 			sprintf(
@@ -411,13 +411,15 @@ function handle_importer_sideload( \WP_REST_Request $request ) {
 	$file_name = $info->data->attributes->file_name;
 
 	$tmp_path = sprintf( '/tmp/%s', $file_name );
-	$download = $media->download_media( compact( 'file_type', 'file_quality', 'media_id' ) );
+	$download = $media->download_media(
+		compact( 'file_type', 'file_quality', 'media_id' )
+	);
 
-	if ( is_wp_error( $download ) ) {
+	if ( true === is_wp_error( $download ) ) {
 		return error_response( $download, 400 );
 	}
 
-	if ( ! $wp_filesystem->put_contents( $tmp_path, $download ) ) {
+	if ( false === $wp_filesystem->put_contents( $tmp_path, $download ) ) {
 		return new \WP_Error(
 			'file-error',
 			sprintf(

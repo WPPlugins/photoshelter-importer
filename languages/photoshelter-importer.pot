@@ -1,202 +1,10 @@
-# Copyright (C) 2022 PhotoShelter
-# This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: PhotoShelter Importer 1.0.3\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/photoshelter-importer\n"
-"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
-"Language-Team: LANGUAGE <LL@li.org>\n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=UTF-8\n"
-"Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2022-09-03T06:10:54+00:00\n"
-"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"X-Generator: WP-CLI 2.5.0\n"
-"X-Domain: photoshelter-importer\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"X-Generator: babel-plugin-makepot\n"
 
-#. Plugin Name of the plugin
-msgid "PhotoShelter Importer"
-msgstr ""
-
-#. Plugin URI of the plugin
-#. Author URI of the plugin
-msgid "https://www.photoshelter.com"
-msgstr ""
-
-#. Description of the plugin
-msgid "PhotoShelter Digital Asset Manager integration with WordPress."
-msgstr ""
-
-#. Author of the plugin
 #: assets/src/js/blocks/ps-media/index.js:24
 msgid "PhotoShelter"
-msgstr ""
-
-#. translators: %1$s: list of required fields
-#: includes/classes/API/Auth/DataSource.php:45
-msgid "Auth\\authenticate_organization() is missing the following required fields: %1$s"
-msgstr ""
-
-#. translators: %1$s: list of required fields
-#: includes/classes/API/Auth/DataSource.php:83
-msgid "Auth\\deauthenticate_organization() is missing the following required fields: %1$s"
-msgstr ""
-
-#. translators: %1$d: Numeric HTTP status code (e.g. 400, 403, 500, etc.), %2$s Error message, if any.
-#: includes/classes/API/ClientRemote.php:75
-#: includes/classes/APIv3/ClientRemote.php:76
-#: includes/classes/APIv3/ClientRemote.php:88
-msgid "Bad response from API (%1$d): %2$s"
-msgstr ""
-
-#. translators: %1$s: list of required fields
-#: includes/classes/API/Media/DataSource.php:49
-msgid "Media\\download_media() is missing the following required fields: %1$s"
-msgstr ""
-
-#. translators: %1$s: list of required fields
-#: includes/classes/API/Media/DataSource.php:92
-msgid "Media\\get_media() is missing the following required fields: %1$s"
-msgstr ""
-
-#. translators: %1$s: list of required fields
-#: includes/classes/API/OAuth/DataSource.php:58
-msgid "OAuth\\register() is missing the following required fields: %1$s"
-msgstr ""
-
-#. translators: %1$s: list of required fields
-#: includes/classes/API/OAuth/DataSource.php:106
-#: includes/classes/APIv3/Organization/DataSource.php:91
-msgid "OAuth\\token() is missing the following required fields: %1$s"
-msgstr ""
-
-#. translators: %1$s: list of required fields
-#: includes/classes/APIv3/Organization/DataSource.php:43
-msgid "OAuth\\get_organization() is missing the following required fields: %1$s"
-msgstr ""
-
-#: includes/functions/admin.php:64
-msgid "Account Details"
-msgstr ""
-
-#: includes/functions/admin.php:72
-msgid "PhotoShelter API Key"
-msgstr ""
-
-#: includes/functions/admin.php:80
-msgid "Where can I find my API Key?"
-msgstr ""
-
-#: includes/functions/admin.php:82
-msgid "Log out"
-msgstr ""
-
-#: includes/functions/admin.php:104
-msgid "Authorize through PhotoShelter"
-msgstr ""
-
-#: includes/functions/admin.php:115
-msgid "PhotoShelter Org ID"
-msgstr ""
-
-#: includes/functions/admin.php:123
-msgid "Where can I find my Org ID?"
-msgstr ""
-
-#: includes/functions/admin.php:163
-msgid "PhotoShelter Importer Settings"
-msgstr ""
-
-#: includes/functions/admin.php:164
-#: includes/functions/admin.php:202
-#: includes/functions/admin.php:203
-msgid "PS Importer"
-msgstr ""
-
-#: includes/functions/admin.php:392
-msgid "Save Settings"
-msgstr ""
-
-#: includes/functions/admin.php:420
-msgid "Please enter your PhotoShelter API Key in order to access your Library."
-msgstr ""
-
-#: includes/functions/admin.php:471
-msgid "Enter API Key here."
-msgstr ""
-
-#: includes/functions/admin.php:537
-msgid "Enter Org ID here, if you have one."
-msgstr ""
-
-#: includes/functions/admin.php:566
-msgid "Disconnect"
-msgstr ""
-
-#: includes/functions/admin.php:600
-msgid "Invalid API key specified."
-msgstr ""
-
-#: includes/functions/admin.php:613
-msgid "Invalid Org ID specified."
-msgstr ""
-
-#: includes/functions/admin.php:735
-msgid "organization"
-msgstr ""
-
-#: includes/functions/admin.php:740
-#: includes/functions/rest-api.php:103
-#: assets/src/js/components/Breadcrumbs.js:51
-msgid "Library"
-msgstr ""
-
-#. translators: %s is the organization name
-#: includes/functions/admin.php:782
-msgid "Logged into %s."
-msgstr ""
-
-#. translators: %s is the organization name
-#: includes/functions/admin.php:784
-msgid "Logged out of %s."
-msgstr ""
-
-#: includes/functions/admin.php:818
-msgid "Settings"
-msgstr ""
-
-#: includes/functions/rest-api.php:260
-msgid "Access granted."
-msgstr ""
-
-#: includes/functions/rest-api.php:294
-#: includes/functions/rest-api.php:377
-msgid "Unexpected input"
-msgstr ""
-
-#: includes/functions/rest-api.php:308
-#: includes/functions/rest-api.php:490
-msgid "OK"
-msgstr ""
-
-#. translators: %s is the tmp file path
-#: includes/functions/rest-api.php:402
-msgid "Response in unexpected format: %s"
-msgstr ""
-
-#. translators: %s is the tmp file path
-#: includes/functions/rest-api.php:425
-msgid "Unable to write to file system: %s"
-msgstr ""
-
-#. translators: %s is the tmp file path
-#: includes/functions/rest-api.php:450
-msgid "Unable to sideload attachment: %s"
-msgstr ""
-
-#. translators: %s is the error message
-#: includes/helpers/api.php:26
-msgid "API Response error: %s"
 msgstr ""
 
 #: assets/src/js/blocks/ps-media/index.js:25
@@ -215,6 +23,10 @@ msgstr ""
 msgid "Invited"
 msgstr ""
 
+#: assets/src/js/components/Breadcrumbs.js:51
+msgid "Library"
+msgstr ""
+
 #: assets/src/js/components/Breadcrumbs.js:79
 msgid "Back to Browse"
 msgstr ""
@@ -225,6 +37,76 @@ msgstr ""
 
 #: assets/src/js/components/Collection.js:31
 msgid "Collection is empty"
+msgstr ""
+
+#: assets/src/js/components/FileView.js:111
+msgid "JPEG - original size"
+msgstr ""
+
+#: assets/src/js/components/FileView.js:132
+msgid "MP4 - original size"
+msgstr ""
+
+#: assets/src/js/components/FileView.js:157
+msgid "Original file"
+msgstr ""
+
+#: assets/src/js/components/FileView.js:31
+msgid "Retrieving media..."
+msgstr ""
+
+#: assets/src/js/components/FileView.js:344
+msgid "Attachment details"
+msgstr ""
+
+#: assets/src/js/components/FileView.js:365
+msgid ""
+"Note: Changes that you make here will not be reflected in your PhotoShelter "
+"Library"
+msgstr ""
+
+#: assets/src/js/components/FileView.js:369
+msgid "File format"
+msgstr ""
+
+#: assets/src/js/components/FileView.js:374
+msgid "Filename / Title"
+msgstr ""
+
+#: assets/src/js/components/FileView.js:379
+msgid "Alt Text"
+msgstr ""
+
+#: assets/src/js/components/FileView.js:384
+msgid "Caption"
+msgstr ""
+
+#: assets/src/js/components/FileView.js:390
+msgid "Link"
+msgstr ""
+
+#: assets/src/js/components/FileView.js:398
+msgid "Powered by"
+msgstr ""
+
+#: assets/src/js/components/FileView.js:404
+msgid "%1$d of %2$d"
+msgstr ""
+
+#: assets/src/js/components/FileView.js:412
+msgid "Insert"
+msgstr ""
+
+#: assets/src/js/components/FileView.js:412
+msgid "Import"
+msgstr ""
+
+#: assets/src/js/components/FileView.js:50
+msgid "Imported asset."
+msgstr ""
+
+#: assets/src/js/components/FileView.js:55
+msgid "View Asset"
 msgstr ""
 
 #: assets/src/js/components/Gallery.js:12
@@ -264,28 +146,28 @@ msgstr ""
 msgid "Search Results"
 msgstr ""
 
-#: assets/src/js/components/ThumbnailGallery.js:50
+#: assets/src/js/components/ThumbnailGallery.js:53
 msgid "File"
 msgstr ""
 
-#: assets/src/js/components/ThumbnailGallery.js:50
+#: assets/src/js/components/ThumbnailGallery.js:53
 msgid "Files"
+msgstr ""
+
+#: assets/src/js/utilities/fetch.js:101
+msgid "An unknown error occurred."
 msgstr ""
 
 #: assets/src/js/utilities/fetch.js:23
 msgid "Bad JSON response."
 msgstr ""
 
-#. translators: %1$s is the status code, and %2$s is the status text.
 #: assets/src/js/utilities/fetch.js:76
+#. %1$s is the status code, and %2$s is the status text.
 msgid "Status code: %1$s | %2$s"
 msgstr ""
 
-#. translators: %s is the stringified JSON response.
 #: assets/src/js/utilities/fetch.js:86
+#. %s is the stringified JSON response.
 msgid "Got unexpected response object: %s"
-msgstr ""
-
-#: assets/src/js/utilities/fetch.js:101
-msgid "An unknown error occurred."
 msgstr ""

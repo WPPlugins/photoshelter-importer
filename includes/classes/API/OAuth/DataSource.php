@@ -63,12 +63,10 @@ class DataSource extends RemoteSource {
 
 		$body = $args;
 
-		$response = $this->api_request_post(
+		return $this->api_request_post(
 			'oauth/register',
 			compact( 'body' )
 		);
-
-		return $response;
 	}
 
 	/**
