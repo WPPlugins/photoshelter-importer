@@ -288,7 +288,7 @@ function handle_importer_token_callback( \WP_REST_Request $request ) {
 	$expires       = intval( $request->get_param( 'expires' ) );
 	$refresh_token = strval( $request->get_param( 'refresh_token' ) );
 
-	if ( ! $token || ! $expires || ! $refresh_token ) {
+	if ( true === empty( $token ) || true === empty( $expires ) || true === empty( $refresh_token ) ) {
 		return new \WP_Error(
 			'bad-input',
 			__( 'Unexpected input', 'photoshelter-importer' ),
@@ -371,7 +371,7 @@ function handle_importer_sideload( \WP_REST_Request $request ) {
 		$file_type = 'original';
 	}
 
-	if ( ! $media_id ) {
+	if ( true === empty( $media_id ) ) {
 		return new \WP_Error(
 			'bad-input',
 			__( 'Unexpected input', 'photoshelter-importer' ),

@@ -93,7 +93,7 @@ function init() {
 
 	// If we have our API key and our Client ID but not our Access Token,
 	// the user has registered the application but needs to authorize the app.
-	if ( ! empty( $api_key ) && ! empty( $client_id ) && empty( $access_token ) ) {
+	if ( false === empty( $api_key ) && false === empty( $client_id ) && true === empty( $access_token ) ) {
 		add_settings_field(
 			'photoshelter-importer_account_api_link',
 			'',
@@ -108,7 +108,7 @@ function init() {
 	}
 
 	// Only show Org ID field if API key and Access Token are present.
-	if ( ! empty( $api_key ) && ! empty( $access_token ) ) {
+	if ( false === empty( $api_key ) && false === empty( $access_token ) ) {
 		// Add Org ID field.
 		add_settings_field(
 			'photoshelter-importer_account_org_id',
@@ -141,7 +141,7 @@ function init() {
 	// Check transient.
 	$importer_token_set = get_transient( 'photoshelter_importer_token_set' );
 
-	if ( $importer_token_set && isset( $importer_token_set['type'], $importer_token_set['message'] ) ) {
+	if ( false === empty( $importer_token_set ) && true === isset( $importer_token_set['type'], $importer_token_set['message'] ) ) {
 		add_settings_error(
 			'photoshelter_importer_token',
 			sprintf( 'importer_token_%s', $importer_token_set['type'] ),
@@ -216,7 +216,7 @@ function admin_menu() {
  * @since 1.0.0
  */
 function register_blocks() {
-	if ( ! function_exists( 'register_block_type' ) ) {
+	if ( false === function_exists( 'register_block_type' ) ) {
 		return;
 	}
 
@@ -469,7 +469,7 @@ function importer_settings_screen_section_account_field_api( $args ) {
 				name="photoshelter_importer_options[<?php echo esc_attr( $args['name'] ); ?>]"
 				type="text"
 				placeholder="<?php echo esc_attr__( 'Enter API Key here.', 'photoshelter-importer' ); ?>"
-				value="<?php echo esc_attr( $options[ $args['name'] ] ); ?>"
+				value="<?php echo esc_attr( $value ); ?>"
 		/>
 		<p class="description">
 			<?php
@@ -585,17 +585,17 @@ function validate_importer_options( $input ) {
 
 	// Loop through incoming inputs and validate them.
 	foreach ( $input as $key => $value ) {
-		if ( isset( $input[ $key ] ) ) {
+		if ( true === isset( $input[ $key ] ) ) {
 			$output[ $key ] = wp_strip_all_tags( stripslashes( $input[ $key ] ) );
 		}
 
 		// Validate API key field.
-		if ( isset( $output['api_key'] ) ) {
+		if ( true === isset( $output['api_key'] ) ) {
 
-			// Only send out an error if user entered something and it doesn't match the pattern.
+			// Only send out an error if user entered something, and it doesn't match the pattern.
 			if (
-				! empty( $output['api_key'] ) &&
-				! preg_match( '#' . PHOTOSHELTER_API_REGEX_KEY . '#', $output['api_key'] )
+				false === empty( $output['api_key'] ) &&
+				false === preg_match( '#' . PHOTOSHELTER_API_REGEX_KEY . '#', $output['api_key'] )
 			) {
 				$errors['api_key'] = __( 'Invalid API key specified.', 'photoshelter-importer' );
 				$output['api_key'] = '';
@@ -603,12 +603,12 @@ function validate_importer_options( $input ) {
 		}
 
 		// Validate Org ID field, if present.
-		if ( isset( $output['org_id'] ) ) {
+		if ( true === isset( $output['org_id'] ) ) {
 
 			// Only send out an error if user entered something and it doesn't match the pattern.
 			if (
-				! empty( $output['org_id'] ) &&
-				! preg_match( '#' . PHOTOSHELTER_API_REGEX_ORG_ID . '#', $output['org_id'] )
+				false === empty( $output['org_id'] ) &&
+				false === preg_match( '#' . PHOTOSHELTER_API_REGEX_ORG_ID . '#', $output['org_id'] )
 			) {
 				$errors['org_id'] = __( 'Invalid Org ID specified.', 'photoshelter-importer' );
 				$output['org_id'] = '';
@@ -635,7 +635,7 @@ function validate_importer_options( $input ) {
 	}
 
 	// If things look good, register the application (if necessary) and/or process organization login (if necessary).
-	if ( ! empty( $output['api_key'] ) && ! isset( $errors['api_key'] ) ) {
+	if ( false === isset( $errors['api_key'] ) && false === empty( $output['api_key'] ) ) {
 
 		// If the API key changed, register the application.
 		if ( $output['api_key'] !== $previous_options['api_key'] ) {
@@ -644,9 +644,9 @@ function validate_importer_options( $input ) {
 
 		// If the ORG ID changed, process it.
 		if (
-			isset( $output['org_id'] ) &&
+			true === isset( $output['org_id'] ) &&
 			$output['org_id'] !== $previous_options['org_id'] &&
-			! isset( $errors['org_id'] )
+			false === isset( $errors['org_id'] )
 		) {
 			if ( false === process_organization( $output['org_id'] ) ) {
 				$output['org_id'] = '';
@@ -676,6 +676,12 @@ function register_application( $api_key ) {
 	// Create application variables.
 	$application_name = sprintf( '%1$s on %2$s', $plugin_name, $blog_name );
 
+	// Truncate application name to 80 characters (API limit).
+	$application_name = substr( $application_name, 0, 80 );
+
+	// Truncate name to 80 characters as well (API limit).
+	$blog_name = substr( $blog_name, 0, 80 );
+
 	$response = $oauth_client->register_application(
 		array(
 			'application_name' => $application_name,
@@ -685,7 +691,7 @@ function register_application( $api_key ) {
 	);
 
 	// Add errors, if applicable.
-	if ( is_wp_error( $response ) ) {
+	if ( true === is_wp_error( $response ) ) {
 		add_settings_error(
 			'photoshelter_importer_options',
 			'api_key_bad_response',
@@ -717,9 +723,9 @@ function register_application( $api_key ) {
  * @since 1.0.0
  */
 function process_organization( $org_id = '', $api_key = null ) {
-	$api_key = is_null( $api_key ) ? get_api_key() : $api_key;
+	$api_key = true === is_null( $api_key ) ? get_api_key() : $api_key;
 
-	if ( empty( $api_key ) ) {
+	if ( true === empty( $api_key ) ) {
 		// Do nothing if we have no API key.
 		return false;
 	}
@@ -734,7 +740,7 @@ function process_organization( $org_id = '', $api_key = null ) {
 	$org_auth_client = new Organization_Client( new Organization_DataSource( PHOTOSHELTER_API_V3_KEY ) );
 	$org_name        = __( 'organization', 'photoshelter-importer' );
 
-	if ( empty( $org_id ) ) {
+	if ( true === empty( $org_id ) ) {
 		$auth_response = $auth_client->deauthenticate_organization();
 
 		update_option( 'photoshelter_importer_org_name', __( 'Library', 'photoshelter-importer' ) );

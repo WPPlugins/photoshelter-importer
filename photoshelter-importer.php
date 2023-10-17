@@ -9,7 +9,7 @@
  * Plugin Name: PhotoShelter Importer
  * Plugin URI:  https://www.photoshelter.com
  * Description: PhotoShelter Digital Asset Manager integration with WordPress.
- * Version:     1.0.4
+ * Version:     1.0.5
  * Author:      PhotoShelter
  * Author URI:  https://www.photoshelter.com
  * License:     GPLv2 or later
@@ -19,7 +19,7 @@
 
 namespace PhotoShelter\Importer;
 
-if ( ! defined( 'ABSPATH' ) ) {
+if ( false === defined( 'ABSPATH' ) ) {
 	exit; // Disable direct file access.
 }
 

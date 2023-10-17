@@ -108,11 +108,11 @@ abstract class RemoteSource {
 			'User-Agent'    => 'PS-WordPress-Plugin',
 		);
 
-		if ( ! empty( $this->api_key ) ) {
+		if ( false === empty( $this->api_key ) ) {
 			$headers['X-PS-Api-Key'] = $this->api_key;
 		}
 
-		if ( ! empty( $this->auth_token ) ) {
+		if ( false === empty( $this->auth_token ) ) {
 			$headers['Authorization']   = sprintf( 'Bearer %s', $this->auth_token );
 			$headers['X-PS-Auth-Token'] = $this->auth_token;
 		}
