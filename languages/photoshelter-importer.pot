@@ -1,173 +1,441 @@
+# Copyright (C) 2025 PhotoShelter
+# This file is distributed under the GPLv3 or later.
 msgid ""
 msgstr ""
-"Content-Type: text/plain; charset=utf-8\n"
-"X-Generator: babel-plugin-makepot\n"
+"Project-Id-Version: PhotoShelter Importer 1.1.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/photoshelter-importer\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2025-04-10T08:04:55+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.11.0\n"
+"X-Domain: photoshelter-importer\n"
 
-#: assets/src/js/blocks/ps-media/index.js:24
+#. Plugin Name of the plugin
+#: photoshelter-importer.php
+msgid "PhotoShelter Importer"
+msgstr ""
+
+#. Plugin URI of the plugin
+#. Author URI of the plugin
+#: photoshelter-importer.php
+msgid "https://www.photoshelter.com"
+msgstr ""
+
+#. Description of the plugin
+#: photoshelter-importer.php
+msgid "PhotoShelter Digital Asset Manager integration with WordPress."
+msgstr ""
+
+#. Author of the plugin
+#: photoshelter-importer.php
+#: assets/build/blocks.js:4
+#: assets/src/js/blocks/ps-media/index.js:22
 msgid "PhotoShelter"
 msgstr ""
 
-#: assets/src/js/blocks/ps-media/index.js:25
-msgid "PhotoShelter Media Block"
+#. translators: %1$s: list of required fields
+#: includes/classes/API/Auth/DataSource.php:45
+msgid "Auth\\authenticate_organization() is missing the following required fields: %1$s"
 msgstr ""
 
-#: assets/src/js/blocks/ps-media/index.js:29
-msgid "Images"
+#. translators: %1$s: list of required fields
+#: includes/classes/API/Auth/DataSource.php:83
+msgid "Auth\\deauthenticate_organization() is missing the following required fields: %1$s"
 msgstr ""
 
-#: assets/src/js/components/Breadcrumbs.js:36
-msgid "Home"
+#. translators: %1$d: Numeric HTTP status code (e.g. 400, 403, 500, etc.), %2$s Error message, if any.
+#: includes/classes/API/ClientRemote.php:75
+#: includes/classes/APIv3/ClientRemote.php:76
+#: includes/classes/APIv3/ClientRemote.php:88
+msgid "Bad response from API (%1$d): %2$s"
 msgstr ""
 
-#: assets/src/js/components/Breadcrumbs.js:45
-msgid "Invited"
+#. translators: %1$s: list of required fields
+#: includes/classes/API/Media/DataSource.php:49
+msgid "Media\\download_media() is missing the following required fields: %1$s"
 msgstr ""
 
-#: assets/src/js/components/Breadcrumbs.js:51
+#. translators: %1$s: list of required fields
+#: includes/classes/API/Media/DataSource.php:92
+msgid "Media\\get_media() is missing the following required fields: %1$s"
+msgstr ""
+
+#. translators: %1$s: list of required fields
+#: includes/classes/API/OAuth/DataSource.php:58
+msgid "OAuth\\register() is missing the following required fields: %1$s"
+msgstr ""
+
+#. translators: %1$s: list of required fields
+#: includes/classes/API/OAuth/DataSource.php:104
+#: includes/classes/APIv3/Organization/DataSource.php:91
+msgid "OAuth\\token() is missing the following required fields: %1$s"
+msgstr ""
+
+#. translators: %1$s: list of required fields
+#: includes/classes/APIv3/Organization/DataSource.php:43
+msgid "OAuth\\get_organization() is missing the following required fields: %1$s"
+msgstr ""
+
+#: includes/functions/admin.php:68
+msgid "Account Details"
+msgstr ""
+
+#: includes/functions/admin.php:76
+msgid "PhotoShelter API Key"
+msgstr ""
+
+#: includes/functions/admin.php:84
+msgid "Where can I find my API Key?"
+msgstr ""
+
+#: includes/functions/admin.php:86
+msgid "Log out"
+msgstr ""
+
+#: includes/functions/admin.php:107
+msgid "Authorize through PhotoShelter"
+msgstr ""
+
+#: includes/functions/admin.php:118
+msgid "PhotoShelter Org ID"
+msgstr ""
+
+#: includes/functions/admin.php:126
+msgid "Where can I find my Org ID?"
+msgstr ""
+
+#: includes/functions/admin.php:168
+msgid "PhotoShelter Importer Settings"
+msgstr ""
+
+#: includes/functions/admin.php:169
+#: includes/functions/admin.php:207
+#: includes/functions/admin.php:208
+msgid "PS Importer"
+msgstr ""
+
+#: includes/functions/admin.php:326
+msgid "Save Settings"
+msgstr ""
+
+#: includes/functions/admin.php:356
+msgid "Please enter your PhotoShelter API Key in order to access your Library."
+msgstr ""
+
+#: includes/functions/admin.php:403
+msgid "Enter API Key here."
+msgstr ""
+
+#: includes/functions/admin.php:463
+msgid "Enter Org ID here, if you have one."
+msgstr ""
+
+#: includes/functions/admin.php:488
+msgid "Disconnect"
+msgstr ""
+
+#: includes/functions/admin.php:522
+msgid "Invalid API key specified."
+msgstr ""
+
+#: includes/functions/admin.php:535
+msgid "Invalid Org ID specified."
+msgstr ""
+
+#: includes/functions/admin.php:665
+msgid "organization"
+msgstr ""
+
+#: includes/functions/admin.php:670
+#: includes/functions/rest-api.php:110
+#: assets/build/blocks.js:3
+#: assets/build/library.js:1
+#: assets/src/js/components/Breadcrumbs.js:53
 msgid "Library"
 msgstr ""
 
-#: assets/src/js/components/Breadcrumbs.js:79
-msgid "Back to Browse"
+#. translators: %s is the organization name
+#: includes/functions/admin.php:712
+msgid "Logged into %s."
 msgstr ""
 
-#: assets/src/js/components/Collection.js:12
-msgid "Retrieving collection..."
+#. translators: %s is the organization name
+#: includes/functions/admin.php:714
+msgid "Logged out of %s."
 msgstr ""
 
-#: assets/src/js/components/Collection.js:31
-msgid "Collection is empty"
+#: includes/functions/admin.php:750
+msgid "Settings"
 msgstr ""
 
-#: assets/src/js/components/FileView.js:111
-msgid "JPEG - original size"
+#: includes/functions/rest-api.php:276
+msgid "Access granted."
 msgstr ""
 
-#: assets/src/js/components/FileView.js:132
-msgid "MP4 - original size"
+#: includes/functions/rest-api.php:311
+#: includes/functions/rest-api.php:395
+msgid "Unexpected input"
 msgstr ""
 
-#: assets/src/js/components/FileView.js:157
-msgid "Original file"
+#: includes/functions/rest-api.php:325
+#: includes/functions/rest-api.php:510
+msgid "OK"
 msgstr ""
 
-#: assets/src/js/components/FileView.js:31
-msgid "Retrieving media..."
+#. translators: %s is the tmp file path
+#: includes/functions/rest-api.php:420
+msgid "Response in unexpected format: %s"
 msgstr ""
 
-#: assets/src/js/components/FileView.js:344
-msgid "Attachment details"
+#. translators: %s is the tmp file path
+#: includes/functions/rest-api.php:445
+msgid "Unable to write to file system: %s"
 msgstr ""
 
-#: assets/src/js/components/FileView.js:365
-msgid ""
-"Note: Changes that you make here will not be reflected in your PhotoShelter "
-"Library"
+#. translators: %s is the tmp file path
+#: includes/functions/rest-api.php:470
+msgid "Unable to sideload attachment: %s"
 msgstr ""
 
-#: assets/src/js/components/FileView.js:369
-msgid "File format"
+#. translators: %s is the error message
+#: includes/helpers/api.php:26
+msgid "API Response error: %s"
 msgstr ""
 
-#: assets/src/js/components/FileView.js:374
-msgid "Filename / Title"
-msgstr ""
-
-#: assets/src/js/components/FileView.js:379
-msgid "Alt Text"
-msgstr ""
-
-#: assets/src/js/components/FileView.js:384
-msgid "Caption"
-msgstr ""
-
-#: assets/src/js/components/FileView.js:390
-msgid "Link"
-msgstr ""
-
-#: assets/src/js/components/FileView.js:398
-msgid "Powered by"
-msgstr ""
-
-#: assets/src/js/components/FileView.js:404
-msgid "%1$d of %2$d"
-msgstr ""
-
-#: assets/src/js/components/FileView.js:412
-msgid "Insert"
-msgstr ""
-
-#: assets/src/js/components/FileView.js:412
-msgid "Import"
-msgstr ""
-
-#: assets/src/js/components/FileView.js:50
-msgid "Imported asset."
-msgstr ""
-
-#: assets/src/js/components/FileView.js:55
-msgid "View Asset"
-msgstr ""
-
-#: assets/src/js/components/Gallery.js:12
-msgid "Retrieving gallery..."
-msgstr ""
-
-#: assets/src/js/components/Gallery.js:35
-msgid "Gallery is empty"
-msgstr ""
-
-#: assets/src/js/components/InvitedHome.js:34
-#: assets/src/js/components/LibraryHome.js:34
-msgid "Fetching library..."
-msgstr ""
-
-#: assets/src/js/components/LibraryPlaceholder.js:47
-msgid "Browse or search your PhotoShelter Library"
-msgstr ""
-
-#: assets/src/js/components/LibraryPlaceholder.js:49
-msgid "Open Library"
-msgstr ""
-
-#: assets/src/js/components/SearchForm.js:52
-msgid "Search"
-msgstr ""
-
-#: assets/src/js/components/SearchResults.js:40
-msgid "There are no results yet"
-msgstr ""
-
-#: assets/src/js/components/SearchResults.js:41
-msgid "Try a new search or change your filters."
-msgstr ""
-
-#: assets/src/js/components/SearchResults.js:47
-msgid "Search Results"
-msgstr ""
-
-#: assets/src/js/components/ThumbnailGallery.js:53
-msgid "File"
-msgstr ""
-
-#: assets/src/js/components/ThumbnailGallery.js:53
-msgid "Files"
-msgstr ""
-
-#: assets/src/js/utilities/fetch.js:101
-msgid "An unknown error occurred."
-msgstr ""
-
+#: assets/build/blocks.js:1
+#: assets/build/library.js:1
 #: assets/src/js/utilities/fetch.js:23
 msgid "Bad JSON response."
 msgstr ""
 
-#: assets/src/js/utilities/fetch.js:76
-#. %1$s is the status code, and %2$s is the status text.
+#. translators: %1$s is the status code, and %2$s is the status text.
+#: assets/build/blocks.js:2
+#: assets/build/library.js:2
+#: assets/src/js/utilities/fetch.js:79
 msgid "Status code: %1$s | %2$s"
 msgstr ""
 
-#: assets/src/js/utilities/fetch.js:86
-#. %s is the stringified JSON response.
+#. translators: %s is the stringified JSON response.
+#: assets/build/blocks.js:3
+#: assets/build/library.js:3
+#: assets/src/js/utilities/fetch.js:93
 msgid "Got unexpected response object: %s"
+msgstr ""
+
+#: assets/build/blocks.js:3
+#: assets/build/library.js:3
+#: assets/src/js/utilities/fetch.js:113
+msgid "An unknown error occurred."
+msgstr ""
+
+#: assets/build/blocks.js:3
+#: assets/build/library.js:1
+#: assets/src/js/components/Breadcrumbs.js:38
+msgid "Home"
+msgstr ""
+
+#: assets/build/blocks.js:3
+#: assets/build/library.js:1
+#: assets/src/js/components/Breadcrumbs.js:47
+msgid "Invited"
+msgstr ""
+
+#: assets/build/blocks.js:3
+#: assets/build/library.js:1
+#: assets/src/js/components/Breadcrumbs.js:88
+msgid "Back to Browse"
+msgstr ""
+
+#: assets/build/blocks.js:3
+#: assets/build/library.js:3
+#: assets/src/js/components/ThumbnailGallery.js:67
+msgid "File"
+msgstr ""
+
+#: assets/build/blocks.js:3
+#: assets/build/library.js:3
+#: assets/src/js/components/ThumbnailGallery.js:68
+msgid "Files"
+msgstr ""
+
+#: assets/build/blocks.js:3
+#: assets/build/library.js:3
+#: assets/src/js/components/Collection.js:13
+msgid "Retrieving collection…"
+msgstr ""
+
+#: assets/build/blocks.js:3
+#: assets/build/library.js:3
+#: assets/src/js/components/Collection.js:41
+msgid "Collection is empty"
+msgstr ""
+
+#: assets/build/blocks.js:3
+#: assets/build/library.js:3
+#: assets/src/js/components/FileView.js:129
+msgid "JPEG - original size"
+msgstr ""
+
+#: assets/build/blocks.js:3
+#: assets/build/library.js:3
+#: assets/src/js/components/FileView.js:148
+msgid "MP4 - original size"
+msgstr ""
+
+#: assets/build/blocks.js:3
+#: assets/build/library.js:3
+#: assets/src/js/components/FileView.js:176
+msgid "Original file"
+msgstr ""
+
+#: assets/build/blocks.js:3
+#: assets/build/library.js:3
+#: assets/src/js/components/FileView.js:34
+msgid "Retrieving media…"
+msgstr ""
+
+#: assets/build/blocks.js:3
+#: assets/build/library.js:3
+#: assets/src/js/components/FileView.js:65
+msgid "Imported asset."
+msgstr ""
+
+#: assets/build/blocks.js:3
+#: assets/build/library.js:3
+#: assets/src/js/components/FileView.js:70
+msgid "View Asset"
+msgstr ""
+
+#: assets/build/blocks.js:3
+#: assets/build/library.js:3
+#: assets/src/js/components/FileView.js:449
+msgid "Attachment details"
+msgstr ""
+
+#: assets/build/blocks.js:3
+#: assets/build/library.js:3
+#: assets/src/js/components/FileView.js:483
+msgid "Note: Changes that you make here will not be reflected in your PhotoShelter Library"
+msgstr ""
+
+#: assets/build/blocks.js:3
+#: assets/build/library.js:3
+#: assets/src/js/components/FileView.js:491
+msgid "File format"
+msgstr ""
+
+#: assets/build/blocks.js:3
+#: assets/build/library.js:3
+#: assets/src/js/components/FileView.js:503
+msgid "Filename / Title"
+msgstr ""
+
+#: assets/build/blocks.js:3
+#: assets/build/library.js:3
+#: assets/src/js/components/FileView.js:518
+msgid "Alt Text"
+msgstr ""
+
+#: assets/build/blocks.js:3
+#: assets/build/library.js:3
+#: assets/src/js/components/FileView.js:530
+msgid "Caption"
+msgstr ""
+
+#: assets/build/blocks.js:3
+#: assets/build/library.js:3
+#: assets/src/js/components/FileView.js:546
+msgid "Link"
+msgstr ""
+
+#: assets/build/blocks.js:3
+#: assets/build/library.js:3
+#: assets/src/js/components/FileView.js:566
+msgid "Powered by"
+msgstr ""
+
+#. translators: %1$ is the current page, and %2$ is the total number of pages.
+#: assets/build/blocks.js:4
+#: assets/build/library.js:4
+#: assets/src/js/components/FileView.js:575
+msgid "%1$d of %2$d"
+msgstr ""
+
+#: assets/build/blocks.js:4
+#: assets/build/library.js:4
+#: assets/src/js/components/FileView.js:602
+msgid "Insert"
+msgstr ""
+
+#: assets/build/blocks.js:4
+#: assets/build/library.js:4
+#: assets/src/js/components/FileView.js:603
+msgid "Import"
+msgstr ""
+
+#: assets/build/blocks.js:4
+#: assets/build/library.js:4
+#: assets/src/js/components/Gallery.js:12
+msgid "Retrieving gallery…"
+msgstr ""
+
+#: assets/build/blocks.js:4
+#: assets/build/library.js:4
+#: assets/src/js/components/Gallery.js:45
+msgid "Gallery is empty"
+msgstr ""
+
+#: assets/build/blocks.js:4
+#: assets/build/library.js:4
+#: assets/src/js/components/InvitedHome.js:39
+#: assets/src/js/components/LibraryHome.js:37
+msgid "Fetching library…"
+msgstr ""
+
+#: assets/build/blocks.js:4
+#: assets/build/library.js:4
+#: assets/src/js/components/SearchResults.js:43
+msgid "There are no results yet"
+msgstr ""
+
+#: assets/build/blocks.js:4
+#: assets/build/library.js:4
+#: assets/src/js/components/SearchResults.js:49
+msgid "Try a new search or change your filters."
+msgstr ""
+
+#: assets/build/blocks.js:4
+#: assets/build/library.js:4
+#: assets/src/js/components/SearchResults.js:65
+msgid "Search Results"
+msgstr ""
+
+#: assets/build/blocks.js:4
+#: assets/build/library.js:4
+#: assets/src/js/components/SearchForm.js:60
+msgid "Search"
+msgstr ""
+
+#: assets/build/blocks.js:4
+#: assets/src/js/components/LibraryPlaceholder.js:48
+msgid "Browse or search your PhotoShelter Library"
+msgstr ""
+
+#: assets/build/blocks.js:4
+#: assets/src/js/components/LibraryPlaceholder.js:54
+msgid "Open Library"
+msgstr ""
+
+#: assets/build/blocks.js:4
+#: assets/src/js/blocks/ps-media/index.js:23
+msgid "PhotoShelter Media Block"
+msgstr ""
+
+#: assets/build/blocks.js:4
+#: assets/src/js/blocks/ps-media/index.js:26
+msgid "Images"
 msgstr ""

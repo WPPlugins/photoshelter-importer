@@ -4,15 +4,15 @@
  *
  * @package     PhotoShelter\Importer
  * @author      Scott Weaver (@tdlm)
- * @license     GPL2+
+ * @license     GPL3+
  *
  * Plugin Name: PhotoShelter Importer
  * Plugin URI:  https://www.photoshelter.com
  * Description: PhotoShelter Digital Asset Manager integration with WordPress.
- * Version:     1.0.5
+ * Version:     1.1.0
  * Author:      PhotoShelter
  * Author URI:  https://www.photoshelter.com
- * License:     GPLv2 or later
+ * License:     GPLv3 or later
  * Text Domain: photoshelter-importer
  * Domain Path: /languages
  */
@@ -24,7 +24,7 @@ if ( false === defined( 'ABSPATH' ) ) {
 }
 
 // Global constants.
-define( 'PHOTOSHELTER_IMPORTER_VERSION', '1.0.4' );
+define( 'PHOTOSHELTER_IMPORTER_VERSION', '1.1.0' );
 define( 'PHOTOSHELTER_IMPORTER_PLUGIN', __FILE__ );
 define( 'PHOTOSHELTER_IMPORTER_BASE', plugin_basename( PHOTOSHELTER_IMPORTER_PLUGIN ) );
 define( 'PHOTOSHELTER_IMPORTER_URL', plugin_dir_url( PHOTOSHELTER_IMPORTER_PLUGIN ) );
@@ -40,14 +40,14 @@ require_once PHOTOSHELTER_IMPORTER_INC . 'functions/admin.php';
 
 // Register autoloader.
 spl_autoload_register(
-	function ( $class ) {
+	function ( $class_name ) {
 		$prefix   = 'PhotoShelter\\Importer\\';
 		$base_dir = __DIR__ . '/includes/classes/';
 		$len      = strlen( $prefix );
-		if ( strncmp( $prefix, $class, $len ) !== 0 ) {
+		if ( strncmp( $prefix, $class_name, $len ) !== 0 ) {
 			return;
 		}
-		$relative_class = substr( $class, $len );
+		$relative_class = substr( $class_name, $len );
 		$file           = $base_dir . str_replace( '\\', '/', $relative_class ) . '.php';
 		if ( file_exists( $file ) ) {
 			require $file;
@@ -63,6 +63,6 @@ register_deactivation_hook( __FILE__, '\PhotoShelter\Importer\Core\deactivate' )
 Core\bootstrap();
 REST_API\bootstrap();
 
-if ( is_admin() ) {
+if ( true === is_admin() ) {
 	Admin\bootstrap();
 }

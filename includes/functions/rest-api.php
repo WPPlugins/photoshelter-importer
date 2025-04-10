@@ -19,15 +19,15 @@ use function PhotoShelter\Importer\Helper\API\error_response;
 use function PhotoShelter\Importer\Helper\File\get_mime_type;
 
 // Constants.
-define( 'PHOTOSHELTER_API_BASE', 'https://www.photoshelter.com/psapi/v4.0/' );
-define( 'PHOTOSHELTER_API_NAMESPACE', 'photoshelter/v1' );
-define( 'PHOTOSHELTER_API_V3_BASE', 'https://www.photoshelter.com/psapi/v3/' );
-define( 'PHOTOSHELTER_API_V3_KEY', 'mob4GRwPkIc' );
-define( 'PHOTOSHELTER_API_REGEX_KEY', '^[a-zA-Z0-9._]{11}$' );
-define( 'PHOTOSHELTER_API_REGEX_COLLECTION_ID', 'C0000[a-zA-Z0-9._]{11}' );
-define( 'PHOTOSHELTER_API_REGEX_GALLERY_ID', 'G0000[a-zA-Z0-9._]{11}' );
-define( 'PHOTOSHELTER_API_REGEX_MEDIA_ID', '(AD|VD|DO|I0)000[a-zA-Z0-9._]{11}' );
-define( 'PHOTOSHELTER_API_REGEX_ORG_ID', 'O0000[a-zA-Z0-9._]{11}' );
+define('PHOTOSHELTER_API_BASE', 'https://www.photoshelter.com/psapi/v4.0/');
+define('PHOTOSHELTER_API_NAMESPACE', 'photoshelter/v1');
+define('PHOTOSHELTER_API_V3_BASE', 'https://www.photoshelter.com/psapi/v3/');
+define('PHOTOSHELTER_API_V3_KEY', 'mob4GRwPkIc');
+define('PHOTOSHELTER_API_REGEX_KEY', '^[a-zA-Z0-9._]{11}$');
+define('PHOTOSHELTER_API_REGEX_COLLECTION_ID', 'C0000[a-zA-Z0-9._]{11}');
+define('PHOTOSHELTER_API_REGEX_GALLERY_ID', 'G0000[a-zA-Z0-9._]{11}');
+define('PHOTOSHELTER_API_REGEX_MEDIA_ID', '(AD|VD|DO|I0)000[a-zA-Z0-9._]{11}');
+define('PHOTOSHELTER_API_REGEX_ORG_ID', 'O0000[a-zA-Z0-9._]{11}');
 
 /**
  * Bootstrap.
@@ -36,8 +36,10 @@ define( 'PHOTOSHELTER_API_REGEX_ORG_ID', 'O0000[a-zA-Z0-9._]{11}' );
  *
  * @since 1.0.0
  */
-function bootstrap() {
-	add_action( 'rest_api_init', __NAMESPACE__ . '\\register_callback_routes' );
+function bootstrap()
+{
+	add_action('rest_api_init', __NAMESPACE__ . '\\register_callback_routes');
+	add_action('init', __NAMESPACE__ . '\\register_assets');
 }
 
 /**
@@ -46,8 +48,9 @@ function bootstrap() {
  * @return string Rest URL.
  * @since 1.0.0
  */
-function get_importer_auth_rest_url() {
-	return get_rest_url( null, 'photoshelter/v1/importer/auth' );
+function get_importer_auth_rest_url()
+{
+	return get_rest_url(null, 'photoshelter/v1/importer/auth');
 }
 
 /**
@@ -56,14 +59,15 @@ function get_importer_auth_rest_url() {
  * @return string
  * @since 1.0.0
  */
-function get_oauth_register_endpoint_url() {
+function get_oauth_register_endpoint_url()
+{
 	return add_query_arg(
 		array(
-			'api_key'       => get_api_key(),
-			'client_id'     => get_client_id(),
-			'redirect_uri'  => get_importer_auth_rest_url(),
+			'api_key' => get_api_key(),
+			'client_id' => get_client_id(),
+			'redirect_uri' => get_importer_auth_rest_url(),
 			'response_type' => 'code',
-			'state'         => 'photoshelter',
+			'state' => 'photoshelter',
 		),
 		'https://www.photoshelter.com/psapi/v4.0/oauth/authorize'
 	);
@@ -75,10 +79,11 @@ function get_oauth_register_endpoint_url() {
  * @return string
  * @since 1.0.0
  */
-function get_api_key() {
-	$options = get_option( 'photoshelter_importer_options', array() );
+function get_api_key()
+{
+	$options = get_option('photoshelter_importer_options', array());
 
-	return isset( $options['api_key'] ) ? $options['api_key'] : '';
+	return isset($options['api_key']) ? $options['api_key'] : '';
 }
 
 /**
@@ -87,10 +92,11 @@ function get_api_key() {
  * @return string
  * @since 1.0.0
  */
-function get_org_id() {
-	$options = get_option( 'photoshelter_importer_options', array() );
+function get_org_id()
+{
+	$options = get_option('photoshelter_importer_options', array());
 
-	return isset( $options['org_id'] ) ? $options['org_id'] : '';
+	return isset($options['org_id']) ? $options['org_id'] : '';
 }
 
 /**
@@ -99,8 +105,9 @@ function get_org_id() {
  * @return string
  * @since 1.0.0
  */
-function get_org_name() {
-	return get_option( 'photoshelter_importer_org_name', __( 'Library', 'photoshelter-importer' ) );
+function get_org_name()
+{
+	return get_option('photoshelter_importer_org_name', __('Library', 'photoshelter-importer'));
 }
 
 /**
@@ -109,8 +116,9 @@ function get_org_name() {
  * @return string
  * @since 1.0.0
  */
-function get_client_id() {
-	return get_option( 'photoshelter_importer_oauth_client_id', '' );
+function get_client_id()
+{
+	return get_option('photoshelter_importer_oauth_client_id', '');
 }
 
 /**
@@ -119,8 +127,9 @@ function get_client_id() {
  * @return string
  * @since 1.0.0
  */
-function get_client_secret() {
-	return get_option( 'photoshelter_importer_oauth_client_secret', '' );
+function get_client_secret()
+{
+	return get_option('photoshelter_importer_oauth_client_secret', '');
 }
 
 /**
@@ -129,8 +138,9 @@ function get_client_secret() {
  * @return string
  * @since 1.0.0
  */
-function get_oauth_access_token() {
-	return get_option( 'photoshelter_importer_oauth_access_token', '' );
+function get_oauth_access_token()
+{
+	return get_option('photoshelter_importer_oauth_access_token', '');
 }
 
 /**
@@ -139,8 +149,9 @@ function get_oauth_access_token() {
  * @return string
  * @since 1.0.0
  */
-function get_oauth_access_token_expiration() {
-	return get_option( 'photoshelter_importer_oauth_access_token_expires', '' );
+function get_oauth_access_token_expiration()
+{
+	return get_option('photoshelter_importer_oauth_access_token_expires', '');
 }
 
 /**
@@ -149,8 +160,9 @@ function get_oauth_access_token_expiration() {
  * @return string
  * @since 1.0.0
  */
-function get_oauth_refresh_token() {
-	return get_option( 'photoshelter_importer_oauth_refresh_token', '' );
+function get_oauth_refresh_token()
+{
+	return get_option('photoshelter_importer_oauth_refresh_token', '');
 }
 
 /**
@@ -159,8 +171,9 @@ function get_oauth_refresh_token() {
  * @return string
  * @since 1.0.2
  */
-function get_user_id() {
-	return get_option( 'photoshelter_importer_user_id', '' );
+function get_user_id()
+{
+	return get_option('photoshelter_importer_user_id', '');
 }
 
 /**
@@ -168,13 +181,14 @@ function get_user_id() {
  *
  * @since 1.0.0
  */
-function register_callback_routes() {
+function register_callback_routes()
+{
 	register_rest_route(
 		PHOTOSHELTER_API_NAMESPACE,
 		'/importer/auth/',
 		array(
-			'methods'             => \WP_REST_Server::READABLE,
-			'callback'            => __NAMESPACE__ . '\\handle_importer_auth_callback',
+			'methods' => \WP_REST_Server::READABLE,
+			'callback' => __NAMESPACE__ . '\\handle_importer_auth_callback',
 			'permission_callback' => '__return_true',
 		)
 	);
@@ -183,8 +197,8 @@ function register_callback_routes() {
 		PHOTOSHELTER_API_NAMESPACE,
 		'/importer/token/',
 		array(
-			'methods'             => \WP_REST_Server::EDITABLE,
-			'callback'            => __NAMESPACE__ . '\\handle_importer_token_callback',
+			'methods' => \WP_REST_Server::EDITABLE,
+			'callback' => __NAMESPACE__ . '\\handle_importer_token_callback',
 			'permission_callback' => __NAMESPACE__ . '\\permission_callback',
 		)
 	);
@@ -193,8 +207,8 @@ function register_callback_routes() {
 		PHOTOSHELTER_API_NAMESPACE,
 		'/importer/sideload/',
 		array(
-			'methods'             => \WP_REST_Server::READABLE,
-			'callback'            => __NAMESPACE__ . '\\handle_importer_sideload',
+			'methods' => \WP_REST_Server::READABLE,
+			'callback' => __NAMESPACE__ . '\\handle_importer_sideload',
 			'permission_callback' => __NAMESPACE__ . '\\permission_callback',
 		)
 	);
@@ -208,8 +222,9 @@ function register_callback_routes() {
  * @return bool
  * @since 1.0.0
  */
-function permission_callback( $request ) {
-	return current_user_can( 'edit_others_posts' );
+function permission_callback($request)
+{
+	return current_user_can('edit_others_posts');
 }
 
 /**
@@ -219,59 +234,60 @@ function permission_callback( $request ) {
  *
  * @since 1.0.0
  */
-function handle_importer_auth_callback( \WP_REST_Request $request ) {
-	$code = $request->get_param( 'code' );
+function handle_importer_auth_callback(\WP_REST_Request $request)
+{
+	$code = $request->get_param('code');
 
-	$oauth_client = new OAuth_Client( new OAuth_DataSource( get_api_key() ) );
+	$oauth_client = new OAuth_Client(new OAuth_DataSource(get_api_key()));
 
 	$token_response = $oauth_client->get_token(
 		array(
-			'client_id'     => get_client_id(),
+			'client_id' => get_client_id(),
 			'client_secret' => get_client_secret(),
-			'code'          => $code,
-			'redirect_uri'  => get_importer_auth_rest_url(),
+			'code' => $code,
+			'redirect_uri' => get_importer_auth_rest_url(),
 		)
 	);
 
-	if ( is_wp_error( $token_response ) ) {
+	if (is_wp_error($token_response)) {
 		set_transient(
 			'photoshelter_importer_token_set',
 			array(
-				'type'    => 'error',
+				'type' => 'error',
 				'message' => $token_response->get_error_message(),
 			),
 			HOUR_IN_SECONDS
 		);
 
-		update_option( 'photoshelter_importer_user_id', null );
-		update_option( 'photoshelter_importer_user_logged_in', false );
+		update_option('photoshelter_importer_user_id', null);
+		update_option('photoshelter_importer_user_logged_in', false);
 
-		wp_safe_redirect( admin_settings_url( 'settings&authorized=false' ) );
+		wp_safe_redirect(admin_settings_url('settings&authorized=false'));
 	} else {
-		update_option( 'photoshelter_importer_oauth_access_token', $token_response->access_token );
-		update_option( 'photoshelter_importer_oauth_access_token_expires', $token_response->expires_in );
-		update_option( 'photoshelter_importer_oauth_refresh_token', $token_response->refresh_token );
-		update_option( 'photoshelter_importer_user_logged_in', true );
+		update_option('photoshelter_importer_oauth_access_token', $token_response->access_token);
+		update_option('photoshelter_importer_oauth_access_token_expires', $token_response->expires_in);
+		update_option('photoshelter_importer_oauth_refresh_token', $token_response->refresh_token);
+		update_option('photoshelter_importer_user_logged_in', true);
 
 		set_transient(
 			'photoshelter_importer_token_set',
 			array(
-				'type'    => 'success',
-				'message' => __( 'Access granted.', 'photoshelter-importer' ),
+				'type' => 'success',
+				'message' => __('Access granted.', 'photoshelter-importer'),
 			),
 			HOUR_IN_SECONDS
 		);
 	}
 
-	$user         = new User_Client( new User_DataSource( get_api_key(), get_oauth_access_token() ) );
+	$user = new User_Client(new User_DataSource(get_api_key(), get_oauth_access_token()));
 	$user_session = $user->get_session();
 
-	if ( isset( $user_session->data->id ) ) {
-		update_option( 'photoshelter_importer_user_id', $user_session->data->id );
+	if (isset($user_session->data->id)) {
+		update_option('photoshelter_importer_user_id', $user_session->data->id);
 	}
 
 	// Redirect to our Settings page URL.
-	wp_safe_redirect( admin_settings_url() );
+	wp_safe_redirect(admin_settings_url());
 	exit;
 }
 
@@ -283,30 +299,31 @@ function handle_importer_auth_callback( \WP_REST_Request $request ) {
  * @return \WP_REST_Response|\WP_Error
  * @since 1.0.0
  */
-function handle_importer_token_callback( \WP_REST_Request $request ) {
-	$token         = strval( $request->get_param( 'token' ) );
-	$expires       = intval( $request->get_param( 'expires' ) );
-	$refresh_token = strval( $request->get_param( 'refresh_token' ) );
+function handle_importer_token_callback(\WP_REST_Request $request)
+{
+	$token = strval($request->get_param('token'));
+	$expires = intval($request->get_param('expires'));
+	$refresh_token = strval($request->get_param('refresh_token'));
 
-	if ( true === empty( $token ) || true === empty( $expires ) || true === empty( $refresh_token ) ) {
+	if (true === empty($token) || true === empty($expires) || true === empty($refresh_token)) {
 		return new \WP_Error(
 			'bad-input',
-			__( 'Unexpected input', 'photoshelter-importer' ),
+			__('Unexpected input', 'photoshelter-importer'),
 			array(
 				'status' => 500,
 			)
 		);
 	}
 
-	update_option( 'photoshelter_importer_oauth_access_token', $token );
-	update_option( 'photoshelter_importer_oauth_access_token_expires', $expires );
-	update_option( 'photoshelter_importer_oauth_refresh_token', $refresh_token );
+	update_option('photoshelter_importer_oauth_access_token', $token);
+	update_option('photoshelter_importer_oauth_access_token_expires', $expires);
+	update_option('photoshelter_importer_oauth_refresh_token', $refresh_token);
 
 	return new \WP_REST_Response(
 		array(
-			'code'    => 'success',
-			'message' => __( 'OK', 'photoshelter-importer' ),
-			'data'    => array(
+			'code' => 'success',
+			'message' => __('OK', 'photoshelter-importer'),
+			'data' => array(
 				'status' => 200,
 			),
 		),
@@ -322,7 +339,8 @@ function handle_importer_token_callback( \WP_REST_Request $request ) {
  * @return \WP_Error|\WP_REST_Response
  * @since 1.0.0
  */
-function handle_importer_sideload( \WP_REST_Request $request ) {
+function handle_importer_sideload(\WP_REST_Request $request)
+{
 	/**
 	 * WordPress filesystem.
 	 *
@@ -334,34 +352,34 @@ function handle_importer_sideload( \WP_REST_Request $request ) {
 	require_once ABSPATH . '/wp-admin/includes/media.php';
 
 	// Initialize the WP filesystem.
-	if ( true === empty( $wp_filesystem ) ) {
+	if (true === empty($wp_filesystem)) {
 		require_once ABSPATH . '/wp-admin/includes/file.php';
 		\WP_Filesystem();
 	}
 
-	$file_type        = strval( $request->get_param( 'file_type' ) );
-	$file_type        = empty( $file_type ) ? 'original' : $file_type;
-	$file_quality     = strval( $request->get_param( 'file_quality' ) );
-	$media_id         = strval( $request->get_param( 'media_id' ) );
-	$set_file_name    = strval( $request->get_param( 'name' ) );
-	$set_file_alt     = strval( $request->get_param( 'alt' ) );
-	$set_file_caption = strval( $request->get_param( 'caption' ) );
+	$file_type = strval($request->get_param('file_type'));
+	$file_type = empty($file_type) ? 'original' : $file_type;
+	$file_quality = strval($request->get_param('file_quality'));
+	$media_id = strval($request->get_param('media_id'));
+	$set_file_name = strval($request->get_param('name'));
+	$set_file_alt = strval($request->get_param('alt'));
+	$set_file_caption = strval($request->get_param('caption'));
 
-	$file_extension = pathinfo( $set_file_name, PATHINFO_EXTENSION );
+	$file_extension = pathinfo($set_file_name, PATHINFO_EXTENSION);
 
-	if ( 'original' !== $file_quality ) {
-		if ( 'pdf' === $file_extension ) {
+	if ('original' !== $file_quality) {
+		if ('pdf' === $file_extension) {
 			$file_type = 'original';
-		} elseif ( 'image' === $file_type ) {
+		} elseif ('image' === $file_type) {
 			$file_type = 'jpeg';
 
-			if ( 'original_size' === $file_quality ) {
+			if ('original_size' === $file_quality) {
 				$file_quality = '';
 			}
-		} elseif ( 'video' === $file_type ) {
+		} elseif ('video' === $file_type) {
 			$file_type = 'mp4';
 
-			if ( 'original_size' === $file_quality ) {
+			if ('original_size' === $file_quality) {
 				$file_quality = '';
 			}
 		} else {
@@ -371,36 +389,36 @@ function handle_importer_sideload( \WP_REST_Request $request ) {
 		$file_type = 'original';
 	}
 
-	if ( true === empty( $media_id ) ) {
+	if (true === empty($media_id)) {
 		return new \WP_Error(
 			'bad-input',
-			__( 'Unexpected input', 'photoshelter-importer' ),
+			__('Unexpected input', 'photoshelter-importer'),
 			array(
 				'status' => 500,
 			)
 		);
 	}
 
-	$media = new Media_Client( new Media_DataSource( get_api_key(), get_oauth_access_token() ) );
+	$media = new Media_Client(new Media_DataSource(get_api_key(), get_oauth_access_token()));
 
 	$info = $media->get_media(
 		array(
-			'media_id'     => $media_id,
+			'media_id' => $media_id,
 			'file_quality' => $file_quality,
 		)
 	);
 
-	if ( true === is_wp_error( $info ) ) {
-		return error_response( $info, 400 );
+	if (true === is_wp_error($info)) {
+		return error_response($info, 400);
 	}
 
-	if ( false === property_exists( $info->data->attributes, 'file_name' ) ) {
+	if (false === property_exists($info->data->attributes, 'file_name')) {
 		return new \WP_Error(
 			'api-fetch-error',
 			sprintf(
 				/* translators: %s is the tmp file path */
-				__( 'Response in unexpected format: %s', 'photoshelter-importer' ),
-				wp_json_encode( $info )
+				__('Response in unexpected format: %s', 'photoshelter-importer'),
+				wp_json_encode($info)
 			),
 			array(
 				'status' => 500,
@@ -410,21 +428,21 @@ function handle_importer_sideload( \WP_REST_Request $request ) {
 
 	$file_name = $info->data->attributes->file_name;
 
-	$tmp_path = sprintf( '/tmp/%s', $file_name );
+	$tmp_path = sprintf('/tmp/%s', $file_name);
 	$download = $media->download_media(
-		compact( 'file_type', 'file_quality', 'media_id' )
+		compact('file_type', 'file_quality', 'media_id')
 	);
 
-	if ( true === is_wp_error( $download ) ) {
-		return error_response( $download, 400 );
+	if (true === is_wp_error($download)) {
+		return error_response($download, 400);
 	}
 
-	if ( false === $wp_filesystem->put_contents( $tmp_path, $download ) ) {
+	if (false === $wp_filesystem->put_contents($tmp_path, $download)) {
 		return new \WP_Error(
 			'file-error',
 			sprintf(
 				/* translators: %s is the tmp file path */
-				__( 'Unable to write to file system: %s', 'photoshelter-importer' ),
+				__('Unable to write to file system: %s', 'photoshelter-importer'),
 				$tmp_path
 			),
 			array(
@@ -433,23 +451,23 @@ function handle_importer_sideload( \WP_REST_Request $request ) {
 		);
 	}
 
-	$mime_type = get_mime_type( $tmp_path );
+	$mime_type = get_mime_type($tmp_path);
 
 	try {
 		$attachment_id = \media_handle_sideload(
 			array(
-				'name'           => $file_name,
-				'tmp_name'       => $tmp_path,
+				'name' => $file_name,
+				'tmp_name' => $tmp_path,
 				'post_mime_type' => $mime_type,
 			),
 			0
 		);
-	} catch ( \Exception $e ) {
+	} catch (\Exception $e) {
 		return new \WP_Error(
 			'sideload-error',
 			sprintf(
 				/* translators: %s is the tmp file path */
-				__( 'Unable to sideload attachment: %s', 'photoshelter-importer' ),
+				__('Unable to sideload attachment: %s', 'photoshelter-importer'),
 				$e->getMessage()
 			),
 			array(
@@ -458,8 +476,8 @@ function handle_importer_sideload( \WP_REST_Request $request ) {
 		);
 	}
 
-	if ( is_wp_error( $attachment_id ) ) {
-		return error_response( $attachment_id, 400 );
+	if (is_wp_error($attachment_id)) {
+		return error_response($attachment_id, 400);
 	}
 
 	update_post_meta(
@@ -468,38 +486,130 @@ function handle_importer_sideload( \WP_REST_Request $request ) {
 		$media_id
 	);
 
-	if ( wp_attachment_is_image( $attachment_id ) ) {
+	if (wp_attachment_is_image($attachment_id)) {
 		$image_meta = array(
 			'ID' => $attachment_id,
 		);
 
-		if ( $set_file_name ) {
+		if ($set_file_name) {
 			$image_meta['post_title'] = $set_file_name;
 		}
 
-		if ( $set_file_caption ) {
+		if ($set_file_caption) {
 			$image_meta['post_excerpt'] = $set_file_caption;
 		}
 
-		update_post_meta( $attachment_id, '_wp_attachment_image_alt', $set_file_alt );
+		update_post_meta($attachment_id, '_wp_attachment_image_alt', $set_file_alt);
 
-		wp_update_post( $image_meta );
+		wp_update_post($image_meta);
 	}
 
 	return new \WP_REST_Response(
 		array(
-			'code'    => 'success',
-			'message' => __( 'OK', 'photoshelter-importer' ),
-			'data'    => array(
+			'code' => 'success',
+			'message' => __('OK', 'photoshelter-importer'),
+			'data' => array(
 				'status' => 200,
-				'asset'  => array(
-					'id'        => $attachment_id,
-					'caption'   => wp_get_attachment_caption( $attachment_id ),
-					'mime_type' => get_post_mime_type( $attachment_id ),
-					'url'       => wp_get_attachment_url( $attachment_id ),
+				'asset' => array(
+					'id' => $attachment_id,
+					'caption' => wp_get_attachment_caption($attachment_id),
+					'mime_type' => get_post_mime_type($attachment_id),
+					'url' => wp_get_attachment_url($attachment_id),
 				),
 			),
 		),
 		200
 	);
+}
+
+/**
+ * Register assets.
+ *
+ * @since 1.1.0
+ */
+function register_assets()
+{
+	$asset_root = PHOTOSHELTER_IMPORTER_PATH . 'assets/build/';
+	$asset_uri = PHOTOSHELTER_IMPORTER_URL . 'assets/build/';
+
+	$asset_files = glob($asset_root . '*.asset.php');
+
+	foreach ($asset_files as $asset_file) {
+		$asset_script = require($asset_file);
+
+		$asset_filename = basename($asset_file);
+
+		$asset_slug_parts = explode('.asset.php', $asset_filename);
+		$asset_slug = array_shift($asset_slug_parts);
+
+		$asset_handle = sprintf('photoshelter-importer/%s', $asset_slug);
+
+		$stylesheet_path = $asset_root . $asset_slug . '.css';
+		$stylesheet_uri = $asset_uri . $asset_slug . '.css';
+
+		$javascript_path = $asset_root . $asset_slug . '.js';
+		$javascript_uri = $asset_uri . $asset_slug . '.js';
+
+		if (true === is_readable($stylesheet_path)) {
+			wp_register_style(
+				$asset_handle,
+				$stylesheet_uri,
+				[],
+				$asset_script['version']
+			);
+		}
+
+		if (true === is_readable($javascript_path)) {
+			wp_register_script(
+				$asset_handle,
+				$javascript_uri,
+				$asset_script['dependencies'],
+				$asset_script['version']
+			);
+		}
+	}
+}
+
+/**
+ * Enqueue script.
+ *
+ * @since 1.1.0
+ *
+ * @param string $handle
+ * @param string $src
+ * @param array $dependencies
+ * @param string $version
+ * @param bool $in_footer
+ */
+function enqueue_script(
+	string $handle,
+	string $src = '',
+	array $dependencies = [],
+	$version = false,
+	bool $in_footer = true
+) {
+	wp_enqueue_script($handle, $src, $dependencies, $version, $in_footer);
+}
+
+/**
+ * Enqueue style.
+ *
+ * @since 1.1.0
+ *
+ * @param string $handle
+ * @param string $src
+ * @param string[] $dependencies
+ * @param string|bool|null $version
+ * @param string $media
+ *
+ * @return void
+ */
+function enqueue_style(
+	string $handle,
+	string $src = '',
+	array $dependencies = [],
+	$version = false,
+	string $media = 'all'
+) {
+	wp_enqueue_style($handle, $src, $dependencies, $version, $media);
 }

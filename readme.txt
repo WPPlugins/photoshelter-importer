@@ -1,11 +1,11 @@
 === PhotoShelter Importer ===
 Contributors: scottmweaver
 Tags: galleries, gallery, gutenberg, image, images, photo, photographer, photography, photos, DAM
-Requires at least: 6.0
-Tested up to: 6.4
+Requires at least: 6.6
+Tested up to: 6.7.2
 Requires PHP: 7.4
-Stable tag: 1.0.5
-Version: 1.0.5
+Stable tag: 1.1.0
+Version: 1.1.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.en.html
 PhotoShelter Importer is a Digital Asset Manager plugin to import digital assets from PhotoShelter.com into WordPress.
@@ -39,6 +39,21 @@ See our full info: https://www.photoshelter.com/support/terms
 1. Install the plugin from inside WordPress.
 
 == Changelog ==
+
+= 1.1.0 =
+* Updated to WordPress 6.7.2.
+* Migrated to React Router (MemoryRouter).
+* Replaced FILTER_SANITIZE_STRING with FILTER_SANITIZE_FULL_SPECIAL_CHARS.
+* Refactored asset build scripts and included settings.js.
+* Updated asset registration to filter style dependencies.
+* Refactored store.js and index.js to use createReduxStore.
+* Updated library.js for safe rendering.
+* Refactored Breadcrumbs component to use CSS module.
+* Refactored SVG components and updated ps-media block imports.
+* Removed lodash from externals; added to package.json and switched to require().
+* Removed unused files and old config (admin.js, _breadcrumbs.scss, Babel, ESLint, PostCSS).
+* Reformatted JavaScript files.
+* Regenerated POT file for translations.
 
 = 1.0.5 =
 * Fixed error where application_name was too long.
