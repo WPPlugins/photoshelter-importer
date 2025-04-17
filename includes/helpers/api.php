@@ -17,7 +17,7 @@ namespace PhotoShelter\Importer\Helper\API;
  * @since 1.0.0
  */
 function error_response( $error, $status ) {
-	if ( is_wp_error( $error ) ) {
+	if ( true === is_wp_error( $error ) ) {
 		return new \WP_REST_Response(
 			array(
 				'code'    => $error->get_error_code(),
@@ -26,7 +26,9 @@ function error_response( $error, $status ) {
 					__( 'API Response error: %s', 'photoshelter-importer' ),
 					$error->get_error_message()
 				),
-				'data'    => compact( 'status' ),
+				'data'    => array(
+					'status' => $status,
+				),
 			)
 		);
 	}

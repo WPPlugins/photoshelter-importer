@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv3 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: PhotoShelter Importer 1.1.0\n"
+"Project-Id-Version: PhotoShelter Importer 1.2.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/photoshelter-importer\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2025-04-10T08:04:55+00:00\n"
+"POT-Creation-Date: 2025-04-12T07:35:06+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: photoshelter-importer\n"
@@ -80,124 +80,124 @@ msgstr ""
 msgid "OAuth\\get_organization() is missing the following required fields: %1$s"
 msgstr ""
 
-#: includes/functions/admin.php:68
+#: includes/functions/admin.php:65
 msgid "Account Details"
 msgstr ""
 
-#: includes/functions/admin.php:76
+#: includes/functions/admin.php:73
 msgid "PhotoShelter API Key"
 msgstr ""
 
-#: includes/functions/admin.php:84
+#: includes/functions/admin.php:81
 msgid "Where can I find my API Key?"
 msgstr ""
 
-#: includes/functions/admin.php:86
+#: includes/functions/admin.php:83
 msgid "Log out"
 msgstr ""
 
-#: includes/functions/admin.php:107
+#: includes/functions/admin.php:104
 msgid "Authorize through PhotoShelter"
 msgstr ""
 
-#: includes/functions/admin.php:118
+#: includes/functions/admin.php:115
 msgid "PhotoShelter Org ID"
 msgstr ""
 
-#: includes/functions/admin.php:126
+#: includes/functions/admin.php:123
 msgid "Where can I find my Org ID?"
 msgstr ""
 
-#: includes/functions/admin.php:168
+#: includes/functions/admin.php:164
 msgid "PhotoShelter Importer Settings"
 msgstr ""
 
-#: includes/functions/admin.php:169
-#: includes/functions/admin.php:207
-#: includes/functions/admin.php:208
+#: includes/functions/admin.php:165
+#: includes/functions/admin.php:203
+#: includes/functions/admin.php:204
 msgid "PS Importer"
 msgstr ""
 
-#: includes/functions/admin.php:326
+#: includes/functions/admin.php:316
 msgid "Save Settings"
 msgstr ""
 
-#: includes/functions/admin.php:356
+#: includes/functions/admin.php:344
 msgid "Please enter your PhotoShelter API Key in order to access your Library."
 msgstr ""
 
-#: includes/functions/admin.php:403
+#: includes/functions/admin.php:390
 msgid "Enter API Key here."
 msgstr ""
 
-#: includes/functions/admin.php:463
+#: includes/functions/admin.php:448
 msgid "Enter Org ID here, if you have one."
 msgstr ""
 
-#: includes/functions/admin.php:488
+#: includes/functions/admin.php:473
 msgid "Disconnect"
 msgstr ""
 
-#: includes/functions/admin.php:522
+#: includes/functions/admin.php:508
 msgid "Invalid API key specified."
 msgstr ""
 
-#: includes/functions/admin.php:535
+#: includes/functions/admin.php:521
 msgid "Invalid Org ID specified."
 msgstr ""
 
-#: includes/functions/admin.php:665
+#: includes/functions/admin.php:649
 msgid "organization"
 msgstr ""
 
-#: includes/functions/admin.php:670
-#: includes/functions/rest-api.php:110
+#: includes/functions/admin.php:654
+#: includes/functions/rest-api.php:104
 #: assets/build/blocks.js:3
 #: assets/build/library.js:1
-#: assets/src/js/components/Breadcrumbs.js:53
+#: assets/src/js/components/ui/Breadcrumbs.js:53
 msgid "Library"
 msgstr ""
 
 #. translators: %s is the organization name
-#: includes/functions/admin.php:712
+#: includes/functions/admin.php:696
 msgid "Logged into %s."
 msgstr ""
 
 #. translators: %s is the organization name
-#: includes/functions/admin.php:714
+#: includes/functions/admin.php:698
 msgid "Logged out of %s."
 msgstr ""
 
-#: includes/functions/admin.php:750
+#: includes/functions/admin.php:732
 msgid "Settings"
 msgstr ""
 
-#: includes/functions/rest-api.php:276
+#: includes/functions/rest-api.php:259
 msgid "Access granted."
 msgstr ""
 
-#: includes/functions/rest-api.php:311
-#: includes/functions/rest-api.php:395
+#: includes/functions/rest-api.php:293
+#: includes/functions/rest-api.php:376
 msgid "Unexpected input"
 msgstr ""
 
-#: includes/functions/rest-api.php:325
-#: includes/functions/rest-api.php:510
+#: includes/functions/rest-api.php:307
+#: includes/functions/rest-api.php:491
 msgid "OK"
 msgstr ""
 
 #. translators: %s is the tmp file path
-#: includes/functions/rest-api.php:420
+#: includes/functions/rest-api.php:401
 msgid "Response in unexpected format: %s"
 msgstr ""
 
 #. translators: %s is the tmp file path
-#: includes/functions/rest-api.php:445
+#: includes/functions/rest-api.php:426
 msgid "Unable to write to file system: %s"
 msgstr ""
 
 #. translators: %s is the tmp file path
-#: includes/functions/rest-api.php:470
+#: includes/functions/rest-api.php:451
 msgid "Unable to sideload attachment: %s"
 msgstr ""
 
@@ -234,19 +234,19 @@ msgstr ""
 
 #: assets/build/blocks.js:3
 #: assets/build/library.js:1
-#: assets/src/js/components/Breadcrumbs.js:38
+#: assets/src/js/components/ui/Breadcrumbs.js:38
 msgid "Home"
 msgstr ""
 
 #: assets/build/blocks.js:3
 #: assets/build/library.js:1
-#: assets/src/js/components/Breadcrumbs.js:47
+#: assets/src/js/components/ui/Breadcrumbs.js:47
 msgid "Invited"
 msgstr ""
 
 #: assets/build/blocks.js:3
 #: assets/build/library.js:1
-#: assets/src/js/components/Breadcrumbs.js:88
+#: assets/src/js/components/ui/Breadcrumbs.js:88
 msgid "Back to Browse"
 msgstr ""
 
