@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv3 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: PhotoShelter Importer 1.2.0\n"
+"Project-Id-Version: PhotoShelter Importer 1.2.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/photoshelter-importer\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2025-04-12T07:35:06+00:00\n"
+"POT-Creation-Date: 2025-10-28T18:39:42+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: photoshelter-importer\n"
@@ -151,7 +151,7 @@ msgid "organization"
 msgstr ""
 
 #: includes/functions/admin.php:654
-#: includes/functions/rest-api.php:104
+#: includes/functions/rest-api.php:103
 #: assets/build/blocks.js:3
 #: assets/build/library.js:1
 #: assets/src/js/components/ui/Breadcrumbs.js:53
@@ -172,32 +172,32 @@ msgstr ""
 msgid "Settings"
 msgstr ""
 
-#: includes/functions/rest-api.php:259
+#: includes/functions/rest-api.php:258
 msgid "Access granted."
 msgstr ""
 
-#: includes/functions/rest-api.php:293
-#: includes/functions/rest-api.php:376
+#: includes/functions/rest-api.php:292
+#: includes/functions/rest-api.php:375
 msgid "Unexpected input"
 msgstr ""
 
-#: includes/functions/rest-api.php:307
-#: includes/functions/rest-api.php:491
+#: includes/functions/rest-api.php:306
+#: includes/functions/rest-api.php:490
 msgid "OK"
 msgstr ""
 
 #. translators: %s is the tmp file path
-#: includes/functions/rest-api.php:401
+#: includes/functions/rest-api.php:400
 msgid "Response in unexpected format: %s"
 msgstr ""
 
 #. translators: %s is the tmp file path
-#: includes/functions/rest-api.php:426
+#: includes/functions/rest-api.php:425
 msgid "Unable to write to file system: %s"
 msgstr ""
 
 #. translators: %s is the tmp file path
-#: includes/functions/rest-api.php:451
+#: includes/functions/rest-api.php:450
 msgid "Unable to sideload attachment: %s"
 msgstr ""
 
