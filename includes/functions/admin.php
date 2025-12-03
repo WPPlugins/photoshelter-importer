@@ -21,8 +21,10 @@ use function PhotoShelter\Importer\REST_API\get_client_id;
 use function PhotoShelter\Importer\REST_API\get_client_secret;
 use function PhotoShelter\Importer\REST_API\get_importer_auth_rest_url;
 use function PhotoShelter\Importer\REST_API\get_oauth_access_token;
+use function PhotoShelter\Importer\REST_API\get_oauth_access_token_with_refresh;
 use function PhotoShelter\Importer\REST_API\get_oauth_refresh_token;
 use function PhotoShelter\Importer\REST_API\get_oauth_register_endpoint_url;
+use function PhotoShelter\Importer\REST_API\revoke_oauth_token;
 use function PhotoShelter\Importer\Core\get_plugin_data;
 use function PhotoShelter\Importer\REST_API\get_org_id;
 use function PhotoShelter\Importer\REST_API\get_org_name;
@@ -175,6 +177,9 @@ function admin_menu() {
 
 			switch ( $action ) {
 				case 'logout':
+					// Revoke OAuth tokens before clearing local data.
+					revoke_oauth_token( 'refresh_token' );
+
 					$options = get_option( 'photoshelter_importer_options', array() );
 
 					$options['api_key'] = '';
@@ -185,6 +190,7 @@ function admin_menu() {
 					update_option( 'photoshelter_importer_oauth_client_secret', '' );
 					update_option( 'photoshelter_importer_oauth_access_token', '' );
 					update_option( 'photoshelter_importer_oauth_access_token_expires', '' );
+					update_option( 'photoshelter_importer_oauth_access_token_expires_at', '' );
 					update_option( 'photoshelter_importer_oauth_refresh_token', '' );
 					update_option( 'photoshelter_importer_org_logged_in', false );
 					update_option( 'photoshelter_importer_org_name', false );
@@ -252,6 +258,7 @@ function get_localized_objects_array() {
 		'orgName'      => get_org_name(),
 		'refreshToken' => get_oauth_refresh_token(),
 		'restUri'      => get_importer_auth_rest_url(),
+		'settingsUrl'  => admin_settings_url(),
 		'userId'       => get_user_id(),
 		'uploadUri'    => admin_url( 'upload.php' ),
 	);
@@ -490,6 +497,7 @@ function validate_importer_options( $input ) {
 	$previous_options = get_option( 'photoshelter_importer_options', array() );
 
 	$previous_api_key = $previous_options['api_key'] ?? '';
+	$previous_org_id  = $previous_options['org_id'] ?? '';
 
 	// Loop through incoming inputs and validate them.
 	foreach ( $input as $key => $value ) {
@@ -553,7 +561,7 @@ function validate_importer_options( $input ) {
 		// If the ORG ID changed, process it.
 		if (
 			true === isset( $output['org_id'] ) &&
-			$output['org_id'] !== $previous_options['org_id'] &&
+			$output['org_id'] !== $previous_org_id &&
 			false === isset( $errors['org_id'] )
 		) {
 			if ( false === process_organization( $output['org_id'] ) ) {
@@ -640,8 +648,20 @@ function process_organization( $org_id = '', $api_key = null ) {
 
 	$success = true;
 
+	// Get access token with automatic refresh if needed.
+	$access_token = get_oauth_access_token_with_refresh();
+	if ( true === is_wp_error( $access_token ) ) {
+		add_settings_error(
+			'photoshelter_importer_options',
+			'oauth_token_refresh_error',
+			$access_token->get_error_message(),
+			'error'
+		);
+		return false;
+	}
+
 	// Create Auth client instance.
-	$auth_client   = new Auth_Client( new Auth_DataSource( $api_key, get_oauth_access_token() ) );
+	$auth_client   = new Auth_Client( new Auth_DataSource( $api_key, $access_token ) );
 	$authenticated = false;
 
 	// V3.

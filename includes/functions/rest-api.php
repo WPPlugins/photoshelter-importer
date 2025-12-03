@@ -57,13 +57,23 @@ function get_importer_auth_rest_url() {
  * @since 1.0.0
  */
 function get_oauth_register_endpoint_url() {
+	// Generate a unique state value for CSRF protection.
+	$state = wp_generate_password( 32, false );
+
+	// Store state in transient for validation (expires in 10 minutes).
+	set_transient(
+		'photoshelter_importer_oauth_state',
+		$state,
+		10 * MINUTE_IN_SECONDS
+	);
+
 	return add_query_arg(
 		array(
 			'api_key'       => get_api_key(),
 			'client_id'     => get_client_id(),
 			'redirect_uri'  => get_importer_auth_rest_url(),
 			'response_type' => 'code',
-			'state'         => 'photoshelter',
+			'state'         => $state,
 		),
 		'https://www.photoshelter.com/psapi/v4.0/oauth/authorize'
 	);
@@ -134,13 +144,179 @@ function get_oauth_access_token() {
 }
 
 /**
- * Get OAuth access token expiration.
+ * Get OAuth access token expiration (seconds until expiration).
  *
- * @return string
+ * @return int Expiration time in seconds.
  * @since 1.0.0
  */
 function get_oauth_access_token_expiration() {
-	return get_option( 'photoshelter_importer_oauth_access_token_expires', '' );
+	return intval( get_option( 'photoshelter_importer_oauth_access_token_expires', 0 ) );
+}
+
+/**
+ * Get OAuth access token expiration timestamp.
+ *
+ * @return int Expiration timestamp, or 0 if not set.
+ * @since 1.3.0
+ */
+function get_oauth_access_token_expires_at() {
+	return intval( get_option( 'photoshelter_importer_oauth_access_token_expires_at', 0 ) );
+}
+
+/**
+ * Check if OAuth access token is expired.
+ *
+ * @return bool True if token is expired or missing, false otherwise.
+ * @since 1.3.0
+ */
+function is_oauth_token_expired() {
+	$access_token = get_oauth_access_token();
+	$expires_at   = get_oauth_access_token_expires_at();
+
+	if ( true === empty( $access_token ) ) {
+		return true;
+	}
+
+	// If expiration timestamp is not set, consider it expired for safety.
+	if ( 0 === $expires_at ) {
+		return true;
+	}
+
+	// Add 60 second buffer to refresh before actual expiration.
+	return time() >= ( $expires_at - 60 );
+}
+
+/**
+ * Refresh OAuth access token using refresh token.
+ *
+ * @return bool|\WP_Error True on success, \WP_Error on failure.
+ * @since 1.3.0
+ */
+function refresh_oauth_token() {
+	$refresh_token = get_oauth_refresh_token();
+	$client_id     = get_client_id();
+	$client_secret = get_client_secret();
+	$api_key       = get_api_key();
+
+	if ( true === empty( $refresh_token ) || true === empty( $client_id ) || true === empty( $client_secret ) || true === empty( $api_key ) ) {
+		return new \WP_Error(
+			'photoshelter-importer-oauth-refresh-missing-credentials',
+			__( 'Missing OAuth credentials required for token refresh.', 'photoshelter-importer' )
+		);
+	}
+
+	$oauth_client = new OAuth_Client( new OAuth_DataSource( $api_key ) );
+
+	$token_response = $oauth_client->refresh_token(
+		array(
+			'refresh_token' => $refresh_token,
+			'client_id'     => $client_id,
+			'client_secret' => $client_secret,
+			'redirect_uri'  => get_importer_auth_rest_url(),
+		)
+	);
+
+	if ( true === is_wp_error( $token_response ) ) {
+		return $token_response;
+	}
+
+	// Calculate expiration timestamp.
+	$expires_in = true === isset( $token_response->expires_in ) ? intval( $token_response->expires_in ) : 0;
+	$expires_at = 0 < $expires_in ? time() + $expires_in : 0;
+
+	update_option( 'photoshelter_importer_oauth_access_token', $token_response->access_token );
+	update_option( 'photoshelter_importer_oauth_access_token_expires', $expires_in );
+	update_option( 'photoshelter_importer_oauth_access_token_expires_at', $expires_at );
+
+	// Update refresh token if a new one is provided.
+	if ( true === isset( $token_response->refresh_token ) ) {
+		update_option( 'photoshelter_importer_oauth_refresh_token', $token_response->refresh_token );
+	}
+
+	return true;
+}
+
+/**
+ * Get OAuth access token, refreshing if necessary.
+ *
+ * @return string|\WP_Error Access token string on success, \WP_Error on failure.
+ * @since 1.3.0
+ */
+function get_oauth_access_token_with_refresh() {
+	$access_token = get_oauth_access_token();
+
+	if ( true === empty( $access_token ) ) {
+		return new \WP_Error(
+			'photoshelter-importer-oauth-no-access-token',
+			__( 'No OAuth access token available.', 'photoshelter-importer' )
+		);
+	}
+
+	// Check if token is expired and refresh if necessary.
+	if ( true === is_oauth_token_expired() ) {
+		$refresh_result = refresh_oauth_token();
+
+		if ( is_wp_error( $refresh_result ) ) {
+			return $refresh_result;
+		}
+
+		// Get the new token.
+		$access_token = get_oauth_access_token();
+	}
+
+	return $access_token;
+}
+
+/**
+ * Revoke OAuth tokens.
+ *
+ * @param string $token_type Optional. Token type to revoke: 'access_token' or 'refresh_token'. Default 'refresh_token'.
+ *
+ * @return bool|\WP_Error True on success, \WP_Error on failure.
+ * @since 1.3.0
+ */
+function revoke_oauth_token( $token_type = 'refresh_token' ) {
+	$client_id     = get_client_id();
+	$client_secret = get_client_secret();
+	$api_key       = get_api_key();
+
+	if ( true === empty( $client_id ) || true === empty( $client_secret ) || true === empty( $api_key ) ) {
+		return new \WP_Error(
+			'photoshelter-importer-oauth-revoke-missing-credentials',
+			__( 'Missing OAuth credentials required for token revocation.', 'photoshelter-importer' )
+		);
+	}
+
+	// Get the appropriate token to revoke.
+	if ( 'refresh_token' === $token_type ) {
+		$token = get_oauth_refresh_token();
+	} else {
+		$token = get_oauth_access_token();
+	}
+
+	if ( true === empty( $token ) ) {
+		return new \WP_Error(
+			'photoshelter-importer-oauth-revoke-no-token',
+			/* translators: %s: token type */
+			sprintf( __( 'No %s available to revoke.', 'photoshelter-importer' ), $token_type )
+		);
+	}
+
+	$oauth_client = new OAuth_Client( new OAuth_DataSource( $api_key ) );
+
+	$revoke_response = $oauth_client->revoke_token(
+		array(
+			'client_id'     => $client_id,
+			'client_secret' => $client_secret,
+			'token'         => $token,
+		)
+	);
+
+	if ( true === is_wp_error( $revoke_response ) ) {
+		return $revoke_response;
+	}
+
+	return true;
 }
 
 /**
@@ -218,7 +394,73 @@ function permission_callback() {
  * @since 1.0.0
  */
 function handle_importer_auth_callback( \WP_REST_Request $request ) {
+	// Check for error parameter from PhotoShelter (user denial, etc.).
+	$error = $request->get_param( 'error' );
+	if ( false === empty( $error ) ) {
+		$error_description = $request->get_param( 'error_description' );
+		$error_message     = false === empty( $error_description ) ? $error_description : __( 'Authorization was denied or failed.', 'photoshelter-importer' );
+
+		set_transient(
+			'photoshelter_importer_token_set',
+			array(
+				'type'    => 'error',
+				'message' => $error_message,
+			),
+			HOUR_IN_SECONDS
+		);
+
+		update_option( 'photoshelter_importer_user_id', null );
+		update_option( 'photoshelter_importer_user_logged_in', false );
+
+		wp_safe_redirect( admin_settings_url( 'settings&authorized=false' ) );
+		exit;
+	}
+
+	// Validate state parameter for CSRF protection.
+	$state        = $request->get_param( 'state' );
+	$stored_state = get_transient( 'photoshelter_importer_oauth_state' );
+
+	if ( true === empty( $state ) || $stored_state !== $state ) {
+		set_transient(
+			'photoshelter_importer_token_set',
+			array(
+				'type'    => 'error',
+				'message' => __( 'Invalid authorization request. Please try again.', 'photoshelter-importer' ),
+			),
+			HOUR_IN_SECONDS
+		);
+
+		// Delete the state transient since it's been used or invalid.
+		delete_transient( 'photoshelter_importer_oauth_state' );
+
+		update_option( 'photoshelter_importer_user_id', null );
+		update_option( 'photoshelter_importer_user_logged_in', false );
+
+		wp_safe_redirect( admin_settings_url( 'settings&authorized=false' ) );
+		exit;
+	}
+
+	// Delete the state transient since it's been validated.
+	delete_transient( 'photoshelter_importer_oauth_state' );
+
+	// Check for authorization code.
 	$code = $request->get_param( 'code' );
+	if ( true === empty( $code ) ) {
+		set_transient(
+			'photoshelter_importer_token_set',
+			array(
+				'type'    => 'error',
+				'message' => __( 'Authorization code is missing. Please try again.', 'photoshelter-importer' ),
+			),
+			HOUR_IN_SECONDS
+		);
+
+		update_option( 'photoshelter_importer_user_id', null );
+		update_option( 'photoshelter_importer_user_logged_in', false );
+
+		wp_safe_redirect( admin_settings_url( 'settings&authorized=false' ) );
+		exit;
+	}
 
 	$oauth_client = new OAuth_Client( new OAuth_DataSource( get_api_key() ) );
 
@@ -231,7 +473,7 @@ function handle_importer_auth_callback( \WP_REST_Request $request ) {
 		)
 	);
 
-	if ( is_wp_error( $token_response ) ) {
+	if ( true === is_wp_error( $token_response ) ) {
 		set_transient(
 			'photoshelter_importer_token_set',
 			array(
@@ -245,23 +487,47 @@ function handle_importer_auth_callback( \WP_REST_Request $request ) {
 		update_option( 'photoshelter_importer_user_logged_in', false );
 
 		wp_safe_redirect( admin_settings_url( 'settings&authorized=false' ) );
-	} else {
-		update_option( 'photoshelter_importer_oauth_access_token', $token_response->access_token );
-		update_option( 'photoshelter_importer_oauth_access_token_expires', $token_response->expires_in );
-		update_option( 'photoshelter_importer_oauth_refresh_token', $token_response->refresh_token );
-		update_option( 'photoshelter_importer_user_logged_in', true );
+		exit;
+	}
 
+	// Calculate expiration timestamp.
+	$expires_in = true === isset( $token_response->expires_in ) ? intval( $token_response->expires_in ) : 0;
+	$expires_at = 0 < $expires_in ? time() + $expires_in : 0;
+
+	update_option( 'photoshelter_importer_oauth_access_token', $token_response->access_token );
+	update_option( 'photoshelter_importer_oauth_access_token_expires', $expires_in );
+	update_option( 'photoshelter_importer_oauth_access_token_expires_at', $expires_at );
+	update_option( 'photoshelter_importer_oauth_refresh_token', $token_response->refresh_token );
+	update_option( 'photoshelter_importer_user_logged_in', true );
+
+	set_transient(
+		'photoshelter_importer_token_set',
+		array(
+			'type'    => 'success',
+			'message' => __( 'Access granted.', 'photoshelter-importer' ),
+		),
+		HOUR_IN_SECONDS
+	);
+
+	$access_token = get_oauth_access_token_with_refresh();
+	if ( true === is_wp_error( $access_token ) ) {
 		set_transient(
 			'photoshelter_importer_token_set',
 			array(
-				'type'    => 'success',
-				'message' => __( 'Access granted.', 'photoshelter-importer' ),
+				'type'    => 'error',
+				'message' => $access_token->get_error_message(),
 			),
 			HOUR_IN_SECONDS
 		);
+
+		update_option( 'photoshelter_importer_user_id', null );
+		update_option( 'photoshelter_importer_user_logged_in', false );
+
+		wp_safe_redirect( admin_settings_url( 'settings&authorized=false' ) );
+		exit;
 	}
 
-	$user         = new User_Client( new User_DataSource( get_api_key(), get_oauth_access_token() ) );
+	$user         = new User_Client( new User_DataSource( get_api_key(), $access_token ) );
 	$user_session = $user->get_session();
 
 	if ( isset( $user_session->data->id ) ) {
@@ -296,8 +562,12 @@ function handle_importer_token_callback( \WP_REST_Request $request ) {
 		);
 	}
 
+	// Calculate expiration timestamp.
+	$expires_at = 0 < $expires ? time() + $expires : 0;
+
 	update_option( 'photoshelter_importer_oauth_access_token', $token );
 	update_option( 'photoshelter_importer_oauth_access_token_expires', $expires );
+	update_option( 'photoshelter_importer_oauth_access_token_expires_at', $expires_at );
 	update_option( 'photoshelter_importer_oauth_refresh_token', $refresh_token );
 
 	return new \WP_REST_Response(
@@ -345,6 +615,9 @@ function handle_importer_sideload( \WP_REST_Request $request ) {
 	$set_file_alt     = strval( $request->get_param( 'alt' ) );
 	$set_file_caption = strval( $request->get_param( 'caption' ) );
 
+	// Debug logging for sideload request.
+	log_sideload_request( $media_id, $file_type, $file_quality, $set_file_name );
+
 	$file_extension = pathinfo( $set_file_name, PATHINFO_EXTENSION );
 
 	if ( 'original' !== $file_quality ) {
@@ -379,7 +652,22 @@ function handle_importer_sideload( \WP_REST_Request $request ) {
 		);
 	}
 
-	$media = new Media_Client( new Media_DataSource( get_api_key(), get_oauth_access_token() ) );
+	$access_token = get_oauth_access_token_with_refresh();
+
+	// Debug logging for token status.
+	log_sideload_token_status( $access_token );
+
+	if ( true === is_wp_error( $access_token ) ) {
+		return new \WP_Error(
+			'photoshelter-importer-oauth-token-error',
+			$access_token->get_error_message(),
+			array(
+				'status' => 401,
+			)
+		);
+	}
+
+	$media = new Media_Client( new Media_DataSource( get_api_key(), $access_token ) );
 
 	$info = $media->get_media(
 		array(
@@ -471,11 +759,11 @@ function handle_importer_sideload( \WP_REST_Request $request ) {
 			'ID' => $attachment_id,
 		);
 
-		if ( $set_file_name ) {
+		if ( false === empty( $set_file_name ) ) {
 			$image_meta['post_title'] = $set_file_name;
 		}
 
-		if ( $set_file_caption ) {
+		if ( false === empty( $set_file_caption ) ) {
 			$image_meta['post_excerpt'] = $set_file_caption;
 		}
 
@@ -500,4 +788,62 @@ function handle_importer_sideload( \WP_REST_Request $request ) {
 		),
 		200
 	);
+}
+
+/**
+ * Log sideload request details for debugging.
+ *
+ * @since 1.3.0
+ *
+ * @param string $media_id     Media ID being requested.
+ * @param string $file_type    File type.
+ * @param string $file_quality File quality setting.
+ * @param string $file_name    File name.
+ * @return void
+ */
+function log_sideload_request( $media_id, $file_type, $file_quality, $file_name ) {
+	// Only log if WP_DEBUG is enabled.
+	if ( false === defined( 'WP_DEBUG' ) || true !== WP_DEBUG ) {
+		return;
+	}
+
+	// phpcs:disable WordPress.PHP.DevelopmentFunctions.error_log_error_log
+	error_log( '=== PhotoShelter Sideload Request Debug ===' );
+	error_log( 'Media ID: ' . $media_id );
+	error_log( 'File Type: ' . $file_type );
+	error_log( 'File Quality: ' . $file_quality );
+	error_log( 'File Name: ' . $file_name );
+	error_log( '=== End PhotoShelter Sideload Request Debug ===' );
+	// phpcs:enable WordPress.PHP.DevelopmentFunctions.error_log_error_log
+}
+
+/**
+ * Log token status for sideload debugging.
+ *
+ * @since 1.3.0
+ *
+ * @param string|\WP_Error $access_token Access token or WP_Error.
+ * @return void
+ */
+function log_sideload_token_status( $access_token ) {
+	// Only log if WP_DEBUG is enabled.
+	if ( false === defined( 'WP_DEBUG' ) || true !== WP_DEBUG ) {
+		return;
+	}
+
+	$is_error        = is_wp_error( $access_token );
+	$token_expired   = is_oauth_token_expired();
+	$token_truncated = true === $is_error ? 'error' : substr( $access_token, 0, 10 ) . '...';
+
+	// phpcs:disable WordPress.PHP.DevelopmentFunctions.error_log_error_log
+	error_log( '=== PhotoShelter Sideload Token Status ===' );
+	error_log( 'Token Is Error: ' . ( true === $is_error ? 'yes' : 'no' ) );
+	if ( true === $is_error ) {
+		error_log( 'Token Error Code: ' . $access_token->get_error_code() );
+		error_log( 'Token Error Message: ' . $access_token->get_error_message() );
+	}
+	error_log( 'Token Expired Check: ' . ( true === $token_expired ? 'expired' : 'valid' ) );
+	error_log( 'Token (truncated): ' . $token_truncated );
+	error_log( '=== End PhotoShelter Sideload Token Status ===' );
+	// phpcs:enable WordPress.PHP.DevelopmentFunctions.error_log_error_log
 }

@@ -55,4 +55,26 @@ class Client extends ClientRemote {
 
 		return $this->handle_response( $response );
 	}
+
+	/**
+	 * Get download options for media.
+	 *
+	 * Retrieves available download options based on user permissions.
+	 *
+	 * @since 1.3.0
+	 *
+	 * @param array $args Array of arguments.
+	 * @return array|mixed|\WP_Error
+	 */
+	public function get_download_options( $args = array() ) {
+		$default_args = array(
+			'media_id' => '',
+		);
+
+		$args = array_filter( wp_parse_args( $args, $default_args ) );
+
+		$response = $this->get_data_source()->get_download_options( $args );
+
+		return $this->handle_response( $response );
+	}
 }

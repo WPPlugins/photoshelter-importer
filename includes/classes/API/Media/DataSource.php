@@ -100,4 +100,51 @@ class DataSource extends RemoteSource {
 			array()
 		);
 	}
+
+	/**
+	 * Get download options for media.
+	 *
+	 * Retrieves the available download options for a media item based on user permissions.
+	 *
+	 * @see https://engineering.photoshelter.com/psapi-v4-doc/#operation/mediaBatchDownloadOptionsGet
+	 *
+	 * @since 1.3.0
+	 *
+	 * @param array $args Array of arguments.
+	 * @return array|\WP_Error Array on success, \WP_Error on failure.
+	 */
+	public function get_download_options( $args = array() ) {
+		$default_args = array(
+			'media_id' => '',
+		);
+
+		$args = wp_parse_args( $args, $default_args );
+
+		$required_args = array(
+			'media_id' => 1,
+		);
+
+		$missing_required_fields = array_diff_key( $required_args, $args );
+
+		if ( count( $missing_required_fields ) ) {
+			return new \WP_Error(
+				'photoshelter-importer-api-download-options-missing-fields',
+				sprintf(
+					/* translators: %1$s: list of required fields */
+					__( 'Media\get_download_options() is missing the following required fields: %1$s', 'photoshelter-importer' ),
+					implode( ', ', array_keys( $missing_required_fields ) )
+				)
+			);
+		}
+
+		return $this->api_request_get(
+			add_query_arg(
+				array(
+					'media_ids' => $args['media_id'],
+					'option'    => 'largest_common_download_size',
+				),
+				'media/batch/download/options'
+			)
+		);
+	}
 }
