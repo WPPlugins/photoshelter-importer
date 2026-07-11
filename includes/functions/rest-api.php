@@ -110,7 +110,13 @@ function get_org_id() {
  * @since 1.0.0
  */
 function get_org_name() {
-	return get_option( 'photoshelter_importer_org_name', __( 'Library', 'photoshelter-importer' ) );
+	$org_name = get_option( 'photoshelter_importer_org_name', __( 'Library', 'photoshelter-importer' ) );
+
+	if ( false === is_string( $org_name ) || '' === $org_name ) {
+		return __( 'Library', 'photoshelter-importer' );
+	}
+
+	return $org_name;
 }
 
 /**

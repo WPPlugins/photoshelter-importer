@@ -681,7 +681,7 @@ function process_organization( $org_id = '', $api_key = null ) {
 			compact( 'org_id' )
 		);
 
-		if ( is_wp_error( $org_name ) ) {
+		if ( true === is_wp_error( $org_name ) ) {
 			add_settings_error(
 				'photoshelter_importer_options',
 				'org_name_bad_response',
@@ -689,7 +689,8 @@ function process_organization( $org_id = '', $api_key = null ) {
 				'error'
 			);
 
-			$success = false;
+			$success  = false;
+			$org_name = __( 'Library', 'photoshelter-importer' );
 		}
 
 		update_option( 'photoshelter_importer_org_name', $org_name );
