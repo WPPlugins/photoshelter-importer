@@ -2,10 +2,10 @@
 Contributors: scottmweaver
 Tags: galleries, gallery, gutenberg, image, images, photo, photographer, photography, photos, DAM
 Requires at least: 6.6
-Tested up to: 6.9
+Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 1.3.0
-Version: 1.3.0
+Stable tag: 1.4.0
+Version: 1.4.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.en.html
 PhotoShelter Importer is a Digital Asset Manager plugin to import digital assets from PhotoShelter.com into WordPress.
@@ -39,6 +39,9 @@ See our full info: https://www.photoshelter.com/support/terms
 1. Install the plugin from inside WordPress.
 
 == Changelog ==
+
+= 1.4.0 =
+* Tested with WordPress 7.0.
 
 = 1.3.0 =
 * Tested with WordPress 6.9.
