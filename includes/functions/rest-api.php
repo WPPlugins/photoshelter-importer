@@ -57,15 +57,21 @@ function get_importer_auth_rest_url() {
  * @since 1.0.0
  */
 function get_oauth_register_endpoint_url() {
-	// Generate a unique state value for CSRF protection.
-	$state = wp_generate_password( 32, false );
+	// Reuse a pending, unexpired state so repeated calls (e.g. via admin_init
+	// firing on every admin page load and Heartbeat request) don't invalidate
+	// a state value already handed to the user in a rendered button URL.
+	$state = get_transient( 'photoshelter_importer_oauth_state' );
 
-	// Store state in transient for validation (expires in 10 minutes).
-	set_transient(
-		'photoshelter_importer_oauth_state',
-		$state,
-		10 * MINUTE_IN_SECONDS
-	);
+	if ( true === empty( $state ) ) {
+		$state = wp_generate_password( 32, false );
+
+		// Store state in transient for validation (expires in 10 minutes).
+		set_transient(
+			'photoshelter_importer_oauth_state',
+			$state,
+			10 * MINUTE_IN_SECONDS
+		);
+	}
 
 	return add_query_arg(
 		array(
