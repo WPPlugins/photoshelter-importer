@@ -26,15 +26,25 @@ abstract class RemoteSource {
 	protected $api_key;
 
 	/**
+	 * OAuth access token, for member endpoints.
+	 *
+	 * @var string
+	 */
+	protected $auth_token;
+
+	/**
 	 * RemoteSource constructor.
 	 *
-	 * @param string $api_key API Key string.
+	 * @param string $api_key    API Key string.
+	 * @param string $auth_token Optional OAuth access token string.
 	 *
 	 * @since 1.0.0
+	 * @since 1.6.1 Added $auth_token.
 	 */
-	public function __construct( $api_key = '' ) {
-		$this->api_base = constant( 'PHOTOSHELTER_API_V3_BASE' );
-		$this->api_key  = $api_key;
+	public function __construct( $api_key = '', $auth_token = '' ) {
+		$this->api_base   = constant( 'PHOTOSHELTER_API_V3_BASE' );
+		$this->api_key    = $api_key;
+		$this->auth_token = $auth_token;
 	}
 
 	/**
@@ -105,6 +115,10 @@ abstract class RemoteSource {
 			'pragma'        => 'no-cache',
 			'User-Agent'    => 'PS-WordPress-Plugin',
 		);
+
+		if ( false === empty( $this->auth_token ) ) {
+			$headers['Authorization'] = sprintf( 'Bearer %s', $this->auth_token );
+		}
 
 		$default_args = array(
 			'headers' => $headers,

@@ -13,6 +13,8 @@ use PhotoShelter\Importer\API\OAuth\Client as OAuth_Client;
 use PhotoShelter\Importer\API\OAuth\DataSource as OAuth_DataSource;
 use PhotoShelter\Importer\API\User\Client as User_Client;
 use PhotoShelter\Importer\API\User\DataSource as User_DataSource;
+use PhotoShelter\Importer\APIv3\Media\Client as Media_V3_Client;
+use PhotoShelter\Importer\APIv3\Media\DataSource as Media_V3_DataSource;
 
 use function PhotoShelter\Importer\Admin\admin_settings_url;
 use function PhotoShelter\Importer\Helper\API\error_response;
@@ -709,7 +711,9 @@ function handle_importer_sideload( \WP_REST_Request $request ) {
 	$file_name = $info->data->attributes->file_name;
 
 	$tmp_path = sprintf( '/tmp/%s', $file_name );
-	$download = $media->download_media(
+	$download = download_media_file(
+		$media,
+		new Media_V3_Client( new Media_V3_DataSource( PHOTOSHELTER_API_V3_KEY, $access_token ) ),
 		compact( 'file_type', 'file_quality', 'media_id' )
 	);
 
@@ -800,6 +804,63 @@ function handle_importer_sideload( \WP_REST_Request $request ) {
 		),
 		200
 	);
+}
+
+/**
+ * Download a media file, falling back to the v3 API for org images.
+ *
+ * The v4 download endpoint answers 404 (ResourceNotFoundException) for
+ * organization media that the same token can read, while the v3 member
+ * endpoint returns the file. Only original-quality image downloads have a v3
+ * equivalent, so every other request keeps the v4 result.
+ *
+ * @param Media_Client    $media    v4 media client.
+ * @param Media_V3_Client $media_v3 v3 media client.
+ * @param array           $args     Download arguments: file_type, file_quality, media_id.
+ *
+ * @return string|\WP_Error File contents on success, \WP_Error on failure.
+ * @since 1.6.1
+ */
+function download_media_file( Media_Client $media, Media_V3_Client $media_v3, $args ) {
+	$download = $media->download_media( $args );
+
+	if ( false === is_wp_error( $download ) ) {
+		return $download;
+	}
+
+	$is_original_image = 'original' === $args['file_type']
+		&& 1 === preg_match( '/^I0000/', $args['media_id'] );
+
+	if ( false === $is_original_image || false === is_v4_not_found_error( $download ) ) {
+		return $download;
+	}
+
+	$fallback = $media_v3->download_image(
+		array( 'media_id' => $args['media_id'] )
+	);
+
+	// Report the original v4 failure if v3 cannot help either.
+	return true === is_wp_error( $fallback ) ? $download : $fallback;
+}
+
+/**
+ * Whether a v4 API error is a ResourceNotFoundException.
+ *
+ * @param \WP_Error $error Error from the v4 client.
+ *
+ * @return bool
+ * @since 1.6.1
+ */
+function is_v4_not_found_error( \WP_Error $error ) {
+	$data = $error->get_error_data();
+
+	if ( true === is_string( $data ) ) {
+		$data = json_decode( $data );
+	}
+
+	return true === is_object( $data )
+		&& true === isset( $data->errors[0]->id )
+		&& 'ResourceNotFoundException' === $data->errors[0]->id;
 }
 
 /**
