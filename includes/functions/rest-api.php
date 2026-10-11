@@ -7,6 +7,8 @@
 
 namespace PhotoShelter\Importer\REST_API;
 
+use PhotoShelter\Importer\API\Auth\Client as Auth_Client;
+use PhotoShelter\Importer\API\Auth\DataSource as Auth_DataSource;
 use PhotoShelter\Importer\API\Media\Client as Media_Client;
 use PhotoShelter\Importer\API\Media\DataSource as Media_DataSource;
 use PhotoShelter\Importer\API\OAuth\Client as OAuth_Client;
@@ -247,7 +249,33 @@ function refresh_oauth_token() {
 		update_option( 'photoshelter_importer_oauth_refresh_token', $token_response->refresh_token );
 	}
 
-	return true;
+	return reauthenticate_organization( $token_response->access_token );
+}
+
+/**
+ * Log a newly issued access token into the connected organization.
+ *
+ * PhotoShelter ties the organization login to the access token, so every
+ * refreshed token starts out in the personal library. Without this, org
+ * imports fail and the org library shows personal media until the Org ID is
+ * saved again.
+ *
+ * @param string $access_token The new access token.
+ *
+ * @return true|\WP_Error True when there is no org or the login succeeded.
+ * @since 1.6.2
+ */
+function reauthenticate_organization( $access_token ) {
+	$org_id = get_org_id();
+
+	if ( true !== (bool) get_option( 'photoshelter_importer_org_logged_in' ) || true === empty( $org_id ) ) {
+		return true;
+	}
+
+	$auth_client = new Auth_Client( new Auth_DataSource( get_api_key(), $access_token ) );
+	$response    = $auth_client->authenticate_organization( compact( 'org_id' ) );
+
+	return true === is_wp_error( $response ) ? $response : true;
 }
 
 /**
@@ -408,11 +436,14 @@ function permission_callback() {
  * @since 1.0.0
  */
 function handle_importer_auth_callback( \WP_REST_Request $request ) {
-	// Check for error parameter from PhotoShelter (user denial, etc.).
-	$error = $request->get_param( 'error' );
-	if ( false === empty( $error ) ) {
-		$error_description = $request->get_param( 'error_description' );
-		$error_message     = false === empty( $error_description ) ? $error_description : __( 'Authorization was denied or failed.', 'photoshelter-importer' );
+	// Check for an error from PhotoShelter (user denial, etc.). WordPress core
+	// strips $_GET['error'] in WP::parse_request() because `error` is one of
+	// its public query vars, so error_description is often the only signal.
+	$error             = $request->get_param( 'error' );
+	$error_description = $request->get_param( 'error_description' );
+
+	if ( false === empty( $error ) || false === empty( $error_description ) ) {
+		$error_message = false === empty( $error_description ) ? $error_description : __( 'Authorization was denied or failed.', 'photoshelter-importer' );
 
 		set_transient(
 			'photoshelter_importer_token_set',
@@ -583,6 +614,12 @@ function handle_importer_token_callback( \WP_REST_Request $request ) {
 	update_option( 'photoshelter_importer_oauth_access_token_expires', $expires );
 	update_option( 'photoshelter_importer_oauth_access_token_expires_at', $expires_at );
 	update_option( 'photoshelter_importer_oauth_refresh_token', $refresh_token );
+
+	$reauthenticated = reauthenticate_organization( $token );
+
+	if ( true === is_wp_error( $reauthenticated ) ) {
+		return error_response( $reauthenticated, 400 );
+	}
 
 	return new \WP_REST_Response(
 		array(

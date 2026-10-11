@@ -511,7 +511,7 @@ function validate_importer_options( $input ) {
 			// Only send out an error if user entered something, and it doesn't match the pattern.
 			if (
 				false === empty( $output['api_key'] ) &&
-				false === preg_match( '#' . PHOTOSHELTER_API_REGEX_KEY . '#', $output['api_key'] )
+				1 !== preg_match( '#' . PHOTOSHELTER_API_REGEX_KEY . '#', $output['api_key'] )
 			) {
 				$errors['api_key'] = __( 'Invalid API key specified.', 'photoshelter-importer' );
 				$output['api_key'] = '';
@@ -524,7 +524,7 @@ function validate_importer_options( $input ) {
 			// Only send out an error if user entered something and it doesn't match the pattern.
 			if (
 				false === empty( $output['org_id'] ) &&
-				false === preg_match( '#' . PHOTOSHELTER_API_REGEX_ORG_ID . '#', $output['org_id'] )
+				1 !== preg_match( '#^' . PHOTOSHELTER_API_REGEX_ORG_ID . '$#', $output['org_id'] )
 			) {
 				$errors['org_id'] = __( 'Invalid Org ID specified.', 'photoshelter-importer' );
 				$output['org_id'] = '';
@@ -555,7 +555,9 @@ function validate_importer_options( $input ) {
 
 		// If the API key changed, register the application.
 		if ( true === isset( $output['api_key'] ) && $output['api_key'] !== $previous_api_key ) {
-			register_application( $output['api_key'] );
+			if ( false === register_application( $output['api_key'] ) ) {
+				$output['api_key'] = '';
+			}
 		}
 
 		// If the ORG ID changed, process it.
@@ -578,8 +580,9 @@ function validate_importer_options( $input ) {
  *
  * @param string $api_key API key string.
  *
- * @return void
+ * @return bool True if PhotoShelter registered the application.
  * @since 1.0.0
+ * @since 1.6.2 Returns whether registration succeeded.
  */
 function register_application( $api_key ) {
 	// Get blog and plugin info.
@@ -614,7 +617,8 @@ function register_application( $api_key ) {
 			$response->get_error_message(),
 			'error'
 		);
-		$output['api_key'] = '';
+
+		return false;
 	}
 
 	// Do stuff with response.
@@ -627,6 +631,8 @@ function register_application( $api_key ) {
 	update_option( 'photoshelter_importer_oauth_access_token', '' );
 	update_option( 'photoshelter_importer_oauth_access_token_expires', '' );
 	update_option( 'photoshelter_importer_oauth_refresh_token', '' );
+
+	return true;
 }
 
 /**
